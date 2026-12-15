@@ -1,0 +1,27 @@
+{
+	"nodes":[
+		{"id":"intermediario","type":"text","text":"## Intermediário","x":360,"y":760,"width":240,"height":80,"color":"3"},
+		{"id":"avancado","type":"text","text":"## Avançado","x":360,"y":900,"width":220,"height":80,"color":"6"},
+		{"id":"preparacao","type":"text","text":"[[inicio|Preparação]]","x":760,"y":0,"width":260,"height":70},
+		{"id":"s3","type":"text","text":"[[01-s3|1. S3]]","x":760,"y":90,"width":260,"height":70},
+		{"id":"sqs","type":"text","text":"[[02-sqs|2. SQS]]","x":760,"y":180,"width":260,"height":70},
+		{"id":"dynamodb","type":"text","text":"[[03-dynamodb|3. DynamoDB]]","x":760,"y":270,"width":260,"height":70},
+		{"id":"iam","type":"text","text":"[[04-iam|4. IAM]]","x":760,"y":360,"width":260,"height":70},
+		{"id":"lambda","type":"text","text":"[[05-lambda|5. Lambda]]","x":760,"y":450,"width":260,"height":70},
+		{"id":"terraform","type":"text","text":"[[06-terraform|6. Terraform]]","x":760,"y":540,"width":260,"height":70},
+		{"id":"basico","type":"text","text":"## Básico","x":380,"y":0,"width":220,"height":80,"color":"4"},
+		{"id":"inicio","type":"text","text":"# Início","x":-180,"y":360,"width":220,"height":90,"color":"5"}
+	],
+	"edges":[
+		{"id":"e-basico","fromNode":"inicio","fromSide":"right","toNode":"basico","toSide":"left"},
+		{"id":"e-intermediario","fromNode":"inicio","fromSide":"right","toNode":"intermediario","toSide":"left"},
+		{"id":"e-avancado","fromNode":"inicio","fromSide":"right","toNode":"avancado","toSide":"left"},
+		{"id":"e-preparacao","fromNode":"basico","fromSide":"right","toNode":"preparacao","toSide":"left"},
+		{"id":"e-s3","fromNode":"basico","fromSide":"right","toNode":"s3","toSide":"left"},
+		{"id":"e-sqs","fromNode":"basico","fromSide":"right","toNode":"sqs","toSide":"left"},
+		{"id":"e-dynamodb","fromNode":"basico","fromSide":"right","toNode":"dynamodb","toSide":"left"},
+		{"id":"e-iam","fromNode":"basico","fromSide":"right","toNode":"iam","toSide":"left"},
+		{"id":"e-lambda","fromNode":"basico","fromSide":"right","toNode":"lambda","toSide":"left"},
+		{"id":"e-terraform","fromNode":"basico","fromSide":"right","toNode":"terraform","toSide":"left"}
+	]
+}

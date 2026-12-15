@@ -1,0 +1,191 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Floci",
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/launcher.sh",
+        "${input:flociAction}",
+        "${input:flociTarget}"
+      ],
+      "problemMatcher": [],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Floci: Iniciar AWS",
+      "type": "shell",
+      "command": "bash",
+      "args": ["${workspaceFolder}/start-aws.sh", "start"],
+      "problemMatcher": [],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Floci: Parar AWS",
+      "type": "shell",
+      "command": "bash",
+      "args": ["${workspaceFolder}/start-aws.sh", "stop"],
+      "problemMatcher": [],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Floci: Iniciar Azure",
+      "type": "shell",
+      "command": "bash",
+      "args": ["${workspaceFolder}/start-azure.sh", "start"],
+      "problemMatcher": [],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Floci: Parar Azure",
+      "type": "shell",
+      "command": "bash",
+      "args": ["${workspaceFolder}/start-azure.sh", "stop"],
+      "problemMatcher": [],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Floci: Iniciar GCP",
+      "type": "shell",
+      "command": "bash",
+      "args": ["${workspaceFolder}/start-gcp.sh", "start"],
+      "problemMatcher": [],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Floci: Parar GCP",
+      "type": "shell",
+      "command": "bash",
+      "args": ["${workspaceFolder}/start-gcp.sh", "stop"],
+      "problemMatcher": [],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Floci: Iniciar OCI",
+      "type": "shell",
+      "command": "bash",
+      "args": ["${workspaceFolder}/start-oci.sh", "start"],
+      "problemMatcher": [],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Floci: Parar OCI",
+      "type": "shell",
+      "command": "bash",
+      "args": ["${workspaceFolder}/start-oci.sh", "stop"],
+      "problemMatcher": [],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Floci: Iniciar todas",
+      "type": "shell",
+      "command": "bash",
+      "args": ["${workspaceFolder}/launcher.sh", "start", "all"],
+      "problemMatcher": [],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Floci: Parar todas",
+      "type": "shell",
+      "command": "bash",
+      "args": ["${workspaceFolder}/launcher.sh", "stop", "all"],
+      "problemMatcher": [],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "flociAction",
+      "type": "pickString",
+      "description": "Ação",
+      "options": [
+        { "label": "Iniciar", "value": "start" },
+        { "label": "Parar", "value": "stop" }
+      ]
+    },
+    {
+      "id": "flociTarget",
+      "type": "pickString",
+      "description": "Nuvem",
+      "options": [
+        { "label": "AWS", "value": "aws" },
+        { "label": "Azure", "value": "azure" },
+        { "label": "GCP", "value": "gcp" },
+        { "label": "OCI", "value": "oci" },
+        { "label": "Todas", "value": "all" }
+      ]
+    }
+  ]
+}

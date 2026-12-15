@@ -1,0 +1,24 @@
+import "reflect-metadata";
+import { NestFactory } from "@nestjs/core";
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { AppModule } from "./app.module";
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  app.enableCors({ origin: ["http://localhost:3000", "http://127.0.0.1:3000"] });
+
+  const config = new DocumentBuilder()
+    .setTitle("Floci AWS")
+    .setDescription(
+      "Microserviço de estudo da AWS. O S3 está em src/services/s3, o SQS em src/services/sqs e o DynamoDB em src/services/dynamodb. Os três chamam o destino com o SDK oficial.",
+    )
+    .setVersion("1.0")
+    .build();
+  SwaggerModule.setup("api", app, () => SwaggerModule.createDocument(app, config));
+
+  const port = Number(process.env.PORT ?? 4010);
+  await app.listen(port);
+  console.log(`AWS em http://localhost:${port}  Swagger em http://localhost:${port}/api`);
+}
+
+void bootstrap();

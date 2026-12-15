@@ -1,0 +1,190 @@
+# CLOUD STUDIES
+
+Ambiente local para estudar AWS, Azure, GCP e OCI. O [Floci](https://floci.io) emula as quatro nuvens nesta máquina. O painel mostra o estado de cada uma e os exemplos de serviço. Cada nuvem tem um microserviço que chama o destino com o SDK oficial, do mesmo modo que uma aplicação chamaria a nuvem.
+
+O navegador fala só com esses microserviços. Eles é que falam com o emulador, ou com um endereço de nuvem gravado no painel.
+
+## Objetivo
+
+- Praticar serviços e comandos de nuvem sem depender de uma conta real.
+- Ver a mesma operação no painel, no Swagger e na linha de comando.
+- Guardar o estado do emulador nesta máquina e retomar o estudo depois.
+- Apontar um microserviço para um endereço externo quando o exercício for na nuvem de verdade.
+
+O projeto vai sendo completado com o tempo, à medida que os estudos avançam. O caderno, a lista de serviços e os exemplos do painel crescem juntos: o que já foi estudado entra na aplicação, e o próximo assunto entra quando o estudo chega nele.
+
+## O painel
+
+As telas abaixo são o estado atual. A AWS está no ar, com S3, SQS e DynamoDB em **Com exemplo**. Azure, GCP e OCI aparecem no dashboard e passam a **No ar** quando o emulador e o microserviço da nuvem estão ligados.
+
+### Nuvens
+
+Cada card é o microserviço da nuvem. O destino é o Floci local ou o endereço gravado no painel.
+
+![Painel das quatro nuvens, com a AWS no ar](docs/imagens/nuvens.png)
+
+### AWS
+
+O dashboard lista os serviços do emulador. Os que já têm exemplo ficam no topo. O apontamento escolhe entre o Floci desta máquina e um endereço de nuvem.
+
+![Dashboard da AWS, com DynamoDB, S3 e SQS em Com exemplo](docs/imagens/aws.png)
+
+### SQS
+
+O exemplo da fila `pedidos` mostra a configuração da console, o envio, o recebimento e o consumo. A aba **Comandos** registra a AWS CLI usada em cada ação. S3 e DynamoDB seguem o mesmo formato.
+
+![Exemplo da fila pedidos no SQS](docs/imagens/sqs.png)
+
+## O que contém
+
+```text
+.
+├── start-aws.sh              Emulador AWS
+├── start-azure.sh            Emulador Azure
+├── start-gcp.sh              Emulador GCP
+├── start-oci.sh              Emulador OCI
+├── launcher.sh               Inicia ou para um emulador, ou os quatro
+├── start-all-services.sh     Microserviços da API
+├── stop-all-services.sh
+├── start-front.sh            Painel Next.js
+├── APP/front                 Painel (Next.js)
+├── APP/back                  API (NestJS, um processo por nuvem)
+├── AWS/data                  Estado persistido do emulador AWS
+├── AZURE/data                Estado do emulador Azure
+├── GCP/data                  Estado do emulador GCP
+├── OCI/data                  Estado do emulador OCI
+├── AWS/obsedian-aws          Caderno de estudo (Obsidian)
+└── docs/imagens              Telas de exemplo do painel
+```
+
+O caderno está em `AWS/obsedian-aws`, com os níveis Básico, Intermediário e Avançado. O Básico já tem preparação, S3, SQS, DynamoDB, IAM, Lambda e Terraform. Intermediário e Avançado recebem o material quando o estudo chega neles.
+
+No painel, a AWS já tem exemplo de S3, SQS e DynamoDB. Esses serviços aparecem em **Com exemplo**. Os demais serviços em execução aparecem em **Sem exemplo** e sobem de grupo quando ganham um exemplo. Azure, GCP e OCI já têm dashboard, status e lista de serviços. Os exemplos dessas nuvens entram com o estudo de cada uma.
+
+| Exemplo | O que o painel faz |
+| --- | --- |
+| S3 | Criar bucket, gravar e ler um texto, listar, apagar objeto e apagar bucket |
+| SQS | Criar a fila `pedidos`, ajustar invisibilidade, retenção, atraso, tamanho e espera, enviar, receber e consumir |
+| DynamoDB | Criar a tabela `Usuarios` com a chave `id` em texto e capacidade sob demanda, gravar, ler, listar e apagar |
+
+Cada exemplo tem a aba **Comandos**, com o comando da AWS CLI usado na ação e a forma de referência do estudo.
+
+## Recursos necessários
+
+- [Docker](https://www.docker.com/) em execução. O Floci sobe cada nuvem em um container.
+- [Floci CLI](https://floci.io) 1.1.1 ou compatível.
+- Node.js 22. O projeto foi feito com a 22.18.
+- npm, que acompanha o Node.
+- AWS CLI, para repetir no terminal os comandos que o painel mostra.
+- Obsidian, se quiser abrir o caderno em `AWS/obsedian-aws`. O estudo também é Markdown puro.
+
+No macOS, com Homebrew:
+
+```bash
+brew install floci-io/floci/floci
+brew install awscli
+```
+
+## Instalação
+
+Na raiz do projeto:
+
+```bash
+npm install --prefix APP/back
+npm install --prefix APP/front
+```
+
+## Como subir
+
+O Docker precisa estar aberto. Os comandos abaixo são da raiz.
+
+Sobe o emulador da AWS e guarda o estado em `AWS/data`:
+
+```bash
+./start-aws.sh start
+```
+
+Os outros emuladores seguem o mesmo formato: `./start-azure.sh`, `./start-gcp.sh` e `./start-oci.sh`, com `start` ou `stop`. `./launcher.sh` abre um menu. `./launcher.sh start all` e `./launcher.sh stop all` valem para os quatro.
+
+Sobe os quatro microserviços da API:
+
+```bash
+./start-all-services.sh
+```
+
+Sobe o painel:
+
+```bash
+./start-front.sh
+```
+
+Abra http://localhost:3000.
+
+Para parar:
+
+```bash
+./start-front.sh stop
+./stop-all-services.sh
+./start-aws.sh stop
+```
+
+No Cursor, o painel Run tem as mesmas ações: emuladores, API e front.
+
+## Portas
+
+| Peça | Endereço |
+| --- | --- |
+| Painel | http://localhost:3000 |
+| API AWS, Swagger em `/api` | http://localhost:4010 |
+| API Azure | http://localhost:4011 |
+| API GCP | http://localhost:4012 |
+| API OCI | http://localhost:4013 |
+| Console do Floci | http://localhost:4500/console/aws |
+| Emulador AWS | http://localhost:4566 |
+| Emulador Azure | http://localhost:4577 |
+| Emulador GCP | http://localhost:4588 |
+| Emulador OCI | http://localhost:4599 |
+
+O console das outras nuvens troca o final da URL: `/console/azure`, `/console/gcp` e `/console/oci`.
+
+A saúde do emulador AWS responde em http://localhost:4566/_floci/health. A saúde de cada microserviço responde em `/health`.
+
+## AWS CLI no emulador
+
+O `eval` vale só para o terminal em que ele foi executado. Ele aponta a AWS CLI para o Floci, com a chave fictícia `test` e a região `us-east-1`.
+
+```bash
+eval "$(floci env)"
+aws sts get-caller-identity
+```
+
+A conta `000000000000` confirma que o comando chegou no emulador. A identidade esperada é `arn:aws:iam::000000000000:root`.
+
+## Apontamento local ou nuvem
+
+No dashboard de cada nuvem, **Local** usa o Floci desta máquina. **Nuvem** usa o endereço, a região e a chave gravados pelo painel. O arquivo fica em `APP/back/data/targets/<nuvem>.json` e permanece nesta máquina. A chave secreta volta ao painel só como indicativo de que existe.
+
+## Depuração
+
+`./start-all-services.sh --debug` recompila a API e abre um inspector por microserviço.
+
+| Microserviço | Inspector |
+| --- | --- |
+| AWS | 9229 |
+| Azure | 9230 |
+| GCP | 9231 |
+| OCI | 9232 |
+
+Com os processos no ar, use **Attach All Microservices** no painel Run. Os logs ficam em `logs/`.
+
+Um microserviço sozinho, a partir de `APP/back`:
+
+```bash
+npm run debug:aws
+```
+
+Os scripts `debug:azure`, `debug:gcp` e `debug:oci` seguem o mesmo formato.
+
+## O que fica fora do Git
+
+O `.gitignore` da raiz deixa de fora dependências, build, logs, o estado dos emuladores e o apontamento da API. `AWS/data`, `AZURE/data`, `GCP/data`, `OCI/data` e `APP/back/data` são locais. O último pode guardar uma chave de nuvem.

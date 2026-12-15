@@ -1,0 +1,34 @@
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ServicePanel } from "@/components/service-panel";
+import { DynamodbPanel } from "@/clouds/aws/services/dynamodb-panel";
+import { S3Panel } from "@/clouds/aws/services/s3-panel";
+import { SqsPanel } from "@/clouds/aws/services/sqs-panel";
+import { cloudById } from "@/lib/clouds";
+import type { CloudId } from "@/lib/types";
+
+export default function ServicePage({
+  params,
+}: {
+  params: Promise<{ nuvem: string; servico: string }>;
+}) {
+  return (
+    <Suspense fallback={<p className="text-sm text-primary-400">Carregando…</p>}>
+      <ServiceContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ServiceContent({
+  params,
+}: {
+  params: Promise<{ nuvem: string; servico: string }>;
+}) {
+  const { nuvem, servico } = await params;
+  const cloud = cloudById(nuvem);
+  if (!cloud) notFound();
+  if (cloud.id === "aws" && servico === "s3") return <S3Panel />;
+  if (cloud.id === "aws" && servico === "sqs") return <SqsPanel />;
+  if (cloud.id === "aws" && servico === "dynamodb") return <DynamodbPanel />;
+  return <ServicePanel cloudId={cloud.id as CloudId} serviceName={servico} />;
+}

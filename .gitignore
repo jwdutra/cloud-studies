@@ -1,0 +1,29 @@
+.DS_Store
+
+# dependências e build
+**/node_modules/
+APP/front/.next/
+APP/back/dist/
+*.tsbuildinfo
+
+# logs dos scripts da raiz
+logs/
+
+# estado dos emuladores
+AWS/data/
+AZURE/data/
+GCP/data/
+OCI/data/
+
+# apontamento local/nuvem; pode conter chave
+APP/back/data/
+
+# ambiente
+.env
+.env.*
+!.env.example
+
+# estado de janela do Obsidian
+AWS/obsedian-aws/.obsidian/workspace.json
+AWS/obsedian-aws/.obsidian/workspace-mobile.json
+AWS/obsedian-aws/.obsidian/cache/

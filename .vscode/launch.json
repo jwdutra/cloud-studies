@@ -1,0 +1,176 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Floci: Iniciar AWS",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/start-aws.sh\" start",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Floci: Parar AWS",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/start-aws.sh\" stop",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Floci: Iniciar Azure",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/start-azure.sh\" start",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Floci: Parar Azure",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/start-azure.sh\" stop",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Floci: Iniciar GCP",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/start-gcp.sh\" start",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Floci: Parar GCP",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/start-gcp.sh\" stop",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Floci: Iniciar OCI",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/start-oci.sh\" start",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Floci: Parar OCI",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/start-oci.sh\" stop",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Floci: Iniciar todas",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/launcher.sh\" start all",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Floci: Parar todas",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/launcher.sh\" stop all",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "API: Iniciar microserviços (debug)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/start-all-services.sh\" --debug",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "API: Parar microserviços",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/stop-all-services.sh\"",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Front: Iniciar",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/start-front.sh\"",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Front: Parar",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/start-front.sh\" stop",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "aws: attach debugger",
+      "type": "node",
+      "request": "attach",
+      "port": 9229,
+      "sourceMaps": true,
+      "outFiles": [
+        "${workspaceFolder}/APP/back/dist/apps/aws/**/*.js",
+        "${workspaceFolder}/APP/back/dist/libs/**/*.js"
+      ],
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
+    },
+    {
+      "name": "azure: attach debugger",
+      "type": "node",
+      "request": "attach",
+      "port": 9230,
+      "sourceMaps": true,
+      "outFiles": [
+        "${workspaceFolder}/APP/back/dist/apps/azure/**/*.js",
+        "${workspaceFolder}/APP/back/dist/libs/**/*.js"
+      ],
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
+    },
+    {
+      "name": "gcp: attach debugger",
+      "type": "node",
+      "request": "attach",
+      "port": 9231,
+      "sourceMaps": true,
+      "outFiles": [
+        "${workspaceFolder}/APP/back/dist/apps/gcp/**/*.js",
+        "${workspaceFolder}/APP/back/dist/libs/**/*.js"
+      ],
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
+    },
+    {
+      "name": "oci: attach debugger",
+      "type": "node",
+      "request": "attach",
+      "port": 9232,
+      "sourceMaps": true,
+      "outFiles": [
+        "${workspaceFolder}/APP/back/dist/apps/oci/**/*.js",
+        "${workspaceFolder}/APP/back/dist/libs/**/*.js"
+      ],
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Attach All Microservices",
+      "configurations": [
+        "aws: attach debugger",
+        "azure: attach debugger",
+        "gcp: attach debugger",
+        "oci: attach debugger"
+      ]
+    }
+  ]
+}

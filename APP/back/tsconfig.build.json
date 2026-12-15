@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": false,
+    "rootDir": ".",
+    "outDir": "dist"
+  },
+  "include": ["apps/*/src/**/*", "libs/floci/src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

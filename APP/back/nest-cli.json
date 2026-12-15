@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json.schemastore.org/nest-cli",
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "apps/aws/src",
+  "monorepo": true,
+  "root": "apps/aws",
+  "compilerOptions": {
+    "tsConfigPath": "apps/aws/tsconfig.app.json"
+  },
+  "projects": {
+    "aws": {
+      "type": "application",
+      "root": "apps/aws",
+      "entryFile": "main",
+      "sourceRoot": "apps/aws/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/aws/tsconfig.app.json"
+      }
+    },
+    "azure": {
+      "type": "application",
+      "root": "apps/azure",
+      "entryFile": "main",
+      "sourceRoot": "apps/azure/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/azure/tsconfig.app.json"
+      }
+    },
+    "gcp": {
+      "type": "application",
+      "root": "apps/gcp",
+      "entryFile": "main",
+      "sourceRoot": "apps/gcp/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/gcp/tsconfig.app.json"
+      }
+    },
+    "oci": {
+      "type": "application",
+      "root": "apps/oci",
+      "entryFile": "main",
+      "sourceRoot": "apps/oci/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/oci/tsconfig.app.json"
+      }
+    }
+  }
+}

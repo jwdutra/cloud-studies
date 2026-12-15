@@ -1,0 +1,46 @@
+1 - Instalar Floci
+
+brew install floci-io/floci/floci
+
+2 - Criar scripts para iniciar e parar Floci
+
+3 - Floci-ui
+
+http://localhost:4500/console/aws
+
+4 - Instalar CLI AWS
+
+brew install awscli
+
+5 - Executar eval env
+
+eval "$(floci env)"
+aws sts get-caller-identity
+
+-----------------------------
+
+./start-aws.sh start executa o script da pasta do projeto. O start pede para iniciar, 
+não para parar. O script cria AWS/data se precisar e sobe o container do Floci AWS 
+nessa pasta, na porta 4566.
+
+eval "$(floci aws env)" faz o terminal usar o emulador. floci aws env só imprime 
+quatro variáveis; não as aplica. O $(...) captura esse texto e o eval executa no terminal atual:
+
+AWS_ENDPOINT_URL aponta para http://localhost.floci.io:4566
+AWS_ACCESS_KEY_ID e AWS_SECRET_ACCESS_KEY ficam test, a chave fictícia que o Floci aceita
+AWS_DEFAULT_REGION fica us-east-1
+Sem esse eval, a AWS CLI tenta a conta real da AWS.
+
+aws sts get-caller-identity pergunta ao serviço STS (Security Token Service) quem está 
+autenticado. Não cria nenhum recurso. No seu Floci a resposta é:
+
+
+{
+    "UserId": "000000000000",
+    "Account": "000000000000",
+    "Arn": "arn:aws:iam::000000000000:root"
+}
+
+Account é o número da conta, aqui um valor fixo do emulador. Arn é o identificador 
+desse usuário: a conta 000000000000, o usuário root. Ver essa conta zerada confirma 
+que o comando chegou no Floci.
