@@ -187,7 +187,45 @@ export function S3Panel() {
 
       <div className={`mt-8 grid gap-8 lg:grid-cols-2 ${tab === "comandos" ? "hidden" : ""}`}>
         <div>
-          <h2 className="text-sm font-medium uppercase tracking-wide text-primary-700 dark:text-primary-200">Buckets</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-medium uppercase tracking-wide text-primary-700 dark:text-primary-200">Buckets</h2>
+            <button
+              type="button"
+              className={secondaryButton}
+              disabled={busy}
+              onClick={() => {
+                void run(async () => {
+                  const found = await loadBuckets();
+                  const names = found.map((bucket) => bucket.name);
+                  record(
+                    "Listar buckets",
+                    "aws s3 ls",
+                    names.length ? `Encontrou ${names.join(", ")}.` : "Nenhum bucket.",
+                  );
+                  const typed = bucketName.trim();
+                  const current = selected && found.some((bucket) => bucket.name === selected) ? selected : null;
+                  const named = !current && found.some((bucket) => bucket.name === typed) ? typed : null;
+                  const target = current ?? named;
+                  if (!target) {
+                    setSelected(null);
+                    setObjects([]);
+                    setPreview(null);
+                    return;
+                  }
+                  setSelected(target);
+                  const foundObjects = await loadObjects(target, prefix);
+                  setPreview((currentPreview) =>
+                    currentPreview && foundObjects.some((object) => object.key === currentPreview.key)
+                      ? currentPreview
+                      : null,
+                  );
+                  record("Listar objetos", listCommand(target, prefix), listedObjects(foundObjects));
+                });
+              }}
+            >
+              Atualizar
+            </button>
+          </div>
           <span className="mt-1 block h-0.5 w-10 rounded-full bg-primary-400" />
           <p className="mt-2 font-mono text-xs text-primary-500">aws s3 mb s3://nome</p>
           <form
