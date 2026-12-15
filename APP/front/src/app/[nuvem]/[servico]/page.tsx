@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ServicePanel } from "@/components/service-panel";
 import { DynamodbPanel } from "@/clouds/aws/services/dynamodb-panel";
+import { IamPanel } from "@/clouds/aws/services/iam-panel";
 import { S3Panel } from "@/clouds/aws/services/s3-panel";
 import { SqsPanel } from "@/clouds/aws/services/sqs-panel";
 import { cloudById } from "@/lib/clouds";
@@ -30,5 +31,6 @@ async function ServiceContent({
   if (cloud.id === "aws" && servico === "s3") return <S3Panel />;
   if (cloud.id === "aws" && servico === "sqs") return <SqsPanel />;
   if (cloud.id === "aws" && servico === "dynamodb") return <DynamodbPanel />;
+  if (cloud.id === "aws" && servico === "iam") return <IamPanel />;
   return <ServicePanel cloudId={cloud.id as CloudId} serviceName={servico} />;
 }

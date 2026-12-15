@@ -77,6 +77,50 @@ export const DYNAMODB_REFERENCE: CommandForm[] = [
   { command: "aws dynamodb delete-table --table-name Usuarios", note: "Apaga a tabela e os itens." },
 ];
 
+export const IAM_REFERENCE: CommandForm[] = [
+  { command: "aws iam list-users", note: "Lista os usuários." },
+  { command: "aws iam create-user --user-name estudo", note: "Cria o usuário." },
+  {
+    command: "aws iam get-user --user-name estudo",
+    note: "Mostra o usuário e o ARN. A forma é arn:aws:iam::000000000000:user/estudo.",
+  },
+  {
+    command: "aws iam list-policies --scope Local",
+    note: "Lista as policies criadas aqui. Local esconde as policies gerenciadas pela AWS.",
+  },
+  {
+    command:
+      "aws iam create-policy --policy-name EstudoListarBucket --policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:ListBucket\",\"Resource\":\"arn:aws:s3:::estudos-bucket\"}]}'",
+    note: "Cria a policy e devolve o ARN. Allow libera a ação s3:ListBucket no bucket.",
+  },
+  {
+    command: "aws iam get-policy --policy-arn arn:aws:iam::000000000000:policy/EstudoListarBucket",
+    note: "Mostra a policy e o ARN.",
+  },
+  {
+    command:
+      "aws iam attach-user-policy --user-name estudo --policy-arn arn:aws:iam::000000000000:policy/EstudoListarBucket",
+    note: "Anexa a policy ao usuário.",
+  },
+  {
+    command: "aws iam list-attached-user-policies --user-name estudo",
+    note: "Lista as policies anexadas ao usuário.",
+  },
+  {
+    command:
+      "aws iam detach-user-policy --user-name estudo --policy-arn arn:aws:iam::000000000000:policy/EstudoListarBucket",
+    note: "Remove a policy do usuário. A policy continua existindo.",
+  },
+  {
+    command: "aws iam delete-user --user-name estudo",
+    note: "Apaga o usuário. As policies anexadas precisam ser removidas antes.",
+  },
+  {
+    command: "aws iam delete-policy --policy-arn arn:aws:iam::000000000000:policy/EstudoListarBucket",
+    note: "Apaga a policy. Ela não pode estar anexada.",
+  },
+];
+
 export const S3_REFERENCE: CommandForm[] = [
   { command: "aws s3 ls", note: "Lista os buckets." },
   { command: "aws s3 mb s3://estudos-bucket", note: "Cria o bucket." },
