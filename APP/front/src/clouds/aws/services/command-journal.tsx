@@ -1,6 +1,7 @@
 "use client";
 
-import { livePill, quietPill } from "@/lib/ui";
+import { sendCommandToTerminal } from "@/components/cli-terminal";
+import { livePill, quietPill, textLink } from "@/lib/ui";
 
 export interface CommandEntry {
   id: string;
@@ -149,6 +150,22 @@ export function ExampleTabs({
   );
 }
 
+function CommandLine({ command, tone = "session" }: { command: string; tone?: "session" | "reference" }) {
+  const border = tone === "reference" ? "border-primary-300 dark:border-primary-700" : "border-secondary-500";
+  return (
+    <div className="mt-2">
+      <pre
+        className={`overflow-x-auto whitespace-pre-wrap break-all rounded-md border-l-4 ${border} bg-primary-50 p-3 font-mono text-xs leading-5 text-primary-900 dark:bg-primary-950 dark:text-primary-50`}
+      >
+        {command}
+      </pre>
+      <button type="button" className={`mt-1 text-xs ${textLink}`} onClick={() => sendCommandToTerminal(command)}>
+        Copiar para o terminal
+      </button>
+    </div>
+  );
+}
+
 export function CommandJournal({ history, reference }: { history: CommandEntry[]; reference: CommandForm[] }) {
   return (
     <div className="mt-6 max-w-3xl">
@@ -171,9 +188,7 @@ export function CommandJournal({ history, reference }: { history: CommandEntry[]
                 <span className="font-mono text-xs text-primary-500">{entry.at}</span>
               </div>
               <p className="mt-2 text-sm leading-6 text-primary-800 dark:text-primary-100">{entry.note}</p>
-              <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-md border-l-4 border-secondary-500 bg-primary-50 p-3 font-mono text-xs leading-5 text-primary-900 dark:bg-primary-950 dark:text-primary-50">
-                {entry.command}
-              </pre>
+              <CommandLine command={entry.command} />
             </li>
           ))}
         </ul>
@@ -187,9 +202,7 @@ export function CommandJournal({ history, reference }: { history: CommandEntry[]
         {reference.map((item) => (
           <li key={item.command}>
             <p className="text-sm leading-6 text-primary-800 dark:text-primary-100">{item.note}</p>
-            <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-all rounded-md border-l-4 border-primary-300 bg-primary-50 p-3 font-mono text-xs leading-5 text-primary-900 dark:border-primary-700 dark:bg-primary-950 dark:text-primary-50">
-              {item.command}
-            </pre>
+            <CommandLine command={item.command} tone="reference" />
           </li>
         ))}
       </ul>

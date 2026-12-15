@@ -58,7 +58,7 @@ export function Sidebar() {
   }, [health, query]);
 
   return (
-    <aside className="flex w-64 shrink-0 flex-col border-r border-primary-200 bg-gradient-to-b from-primary-100 to-secondary-50 dark:border-primary-800 dark:from-primary-950 dark:to-secondary-950">
+    <aside className="flex h-full w-64 shrink-0 flex-col overflow-hidden border-r border-primary-200 bg-gradient-to-b from-primary-100 to-secondary-50 dark:border-primary-800 dark:from-primary-950 dark:to-secondary-950">
       <Link href="/" className="border-b border-primary-200 px-4 py-4 dark:border-primary-800">
         <ToneBar className="mb-3 w-16" />
         <p className="text-sm font-semibold tracking-tight text-primary-900 dark:text-primary-50">CLOUD STUDIES</p>
