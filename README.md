@@ -67,7 +67,7 @@ No painel, a AWS já tem exemplo de S3, SQS e DynamoDB. Esses serviços aparecem
 | SQS | Criar a fila `pedidos`, ajustar invisibilidade, retenção, atraso, tamanho e espera, enviar, receber e consumir |
 | DynamoDB | Criar a tabela `Usuarios` com a chave `id` em texto e capacidade sob demanda, gravar, ler, listar e apagar |
 
-Cada exemplo tem a aba **Comandos**, com o comando da AWS CLI usado na ação e a forma de referência do estudo.
+Cada exemplo tem a aba **Comandos**, com o comando da AWS CLI usado na ação, a forma de referência do estudo e o link **Copiar para o terminal**. No painel, **Atualizar** relê os dados depois de um comando executado no terminal.
 
 ## Recursos necessários
 
@@ -75,7 +75,7 @@ Cada exemplo tem a aba **Comandos**, com o comando da AWS CLI usado na ação e 
 - [Floci CLI](https://floci.io) 1.1.1 ou compatível.
 - Node.js 22. O projeto foi feito com a 22.18.
 - npm, que acompanha o Node.
-- AWS CLI, para repetir no terminal os comandos que o painel mostra.
+- AWS CLI, para o terminal do painel e para repetir os comandos num terminal do sistema.
 - Obsidian, se quiser abrir o caderno em `AWS/obsedian-aws`. O estudo também é Markdown puro.
 
 No macOS, com Homebrew:
@@ -149,9 +149,32 @@ O console das outras nuvens troca o final da URL: `/console/azure`, `/console/gc
 
 A saúde do emulador AWS responde em http://localhost:4566/_floci/health. A saúde de cada microserviço responde em `/health`.
 
-## AWS CLI no emulador
+## Terminal
 
-O `eval` vale só para o terminal em que ele foi executado. Ele aponta a AWS CLI para o Floci, com a chave fictícia `test` e a região `us-east-1`.
+As páginas da AWS trazem um terminal na base da tela. Ele executa a AWS CLI no microserviço, com o mesmo destino do painel: o Floci local ou o endereço gravado em **Nuvem**. O cabeçalho mostra esse destino, a região e a pasta `data/cli`.
+
+**Ocultar terminal** recolhe a área. **Mostrar terminal** traz de volta. A escolha vale nesta visita ao navegador.
+
+A linha vai no campo e parte com Enter ou **Executar**. As setas para cima e para baixo recuperam as linhas desta visita. Um pipe cabe na mesma linha, como no exemplo do S3:
+
+```bash
+echo "ola floci" | aws s3 cp - s3://estudos-bucket/ola.txt
+```
+
+A execução espera até 45 segundos. A chave e o endereço saem do apontamento do painel e ficam em `APP/back/data/cli`, junto com o estado local da API.
+
+![Terminal da AWS ao lado do exemplo de DynamoDB](docs/imagens/terminal.png)
+
+### Exemplos na aplicação e no terminal
+
+Cada exemplo de S3, SQS e DynamoDB se faz no painel e se repete no terminal.
+
+1. Faça a ação no **Painel**. A aba **Comandos** guarda a linha da AWS CLI e o que aconteceu.
+2. Em **Comandos**, use **Copiar para o terminal**. A linha entra no campo e o terminal aparece, se estiver oculto.
+3. Confira a linha e use **Executar**.
+4. Volte ao **Painel** e use **Atualizar**. O exemplo relê buckets, filas ou tabelas no destino.
+
+O mesmo comando vale num terminal do sistema quando o destino é o Floci local. O `eval` vale só para o terminal em que ele foi executado. Ele aponta a AWS CLI para o Floci, com a chave fictícia `test` e a região `us-east-1`.
 
 ```bash
 eval "$(floci env)"
