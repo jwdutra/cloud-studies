@@ -82,6 +82,22 @@
       "internalConsoleOptions": "neverOpen"
     },
     {
+      "name": "Terraform: Iniciar",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/start-terraform.sh\" start",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Terraform: Parar",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash \"${workspaceFolder}/start-terraform.sh\" stop",
+      "cwd": "${workspaceFolder}",
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
       "name": "API: Iniciar microserviços (debug)",
       "type": "node-terminal",
       "request": "launch",

@@ -1,0 +1,18 @@
+services:
+  terraform:
+    image: hashicorp/terraform:1.17.3
+    container_name: cloud-studies-terraform
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://host.docker.internal:4566
+      TF_IN_AUTOMATION: "1"
+    entrypoint: ["sleep", "infinity"]
+    stdin_open: true
+    tty: true

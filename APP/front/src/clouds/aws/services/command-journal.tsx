@@ -121,6 +121,85 @@ export const IAM_REFERENCE: CommandForm[] = [
   },
 ];
 
+export const LAMBDA_REFERENCE: CommandForm[] = [
+  { command: "aws lambda list-functions", note: "Lista as funções." },
+  {
+    command: "zip -q function.zip handler.py",
+    note: "Empacota o handler Python. O arquivo handler.py deste exemplo fica em data/cli.",
+  },
+  {
+    command:
+      "aws lambda create-function --function-name ola --runtime python3.12 --handler handler.handler --role arn:aws:iam::000000000000:role/lambda --zip-file fileb://function.zip",
+    note: "Publica a função Python a partir do zip. handler.handler é o arquivo handler.py e a função handler.",
+  },
+  {
+    command: "zip -q function-node.zip index.js",
+    note: "Empacota o handler Node.js. O arquivo index.js deste exemplo fica em data/cli.",
+  },
+  {
+    command:
+      "aws lambda create-function --function-name ola-node --runtime nodejs22.x --handler index.handler --role arn:aws:iam::000000000000:role/lambda --zip-file fileb://function-node.zip",
+    note: "Publica a função Node.js. index.handler é o arquivo index.js e o export handler.",
+  },
+  {
+    command: "cd ler-s3 && zip -q ../function-s3.zip index.js",
+    note: "Empacota a função que lê o objeto no bucket estudos-bucket. O runtime Node.js já traz o AWS SDK.",
+  },
+  {
+    command:
+      "aws lambda create-function --function-name ler-s3 --runtime nodejs22.x --handler index.handler --role arn:aws:iam::000000000000:role/lambda --timeout 15 --zip-file fileb://function-s3.zip",
+    note: "Publica ler-s3. O invoke lê estudos-bucket/ola.txt, ou a chave enviada no payload.",
+  },
+  {
+    command: "cd consumir-sqs && zip -q ../function-sqs.zip index.js",
+    note: "Empacota a função que consome uma mensagem da fila pedidos.",
+  },
+  {
+    command:
+      "aws lambda create-function --function-name consumir-sqs --runtime nodejs22.x --handler index.handler --role arn:aws:iam::000000000000:role/lambda --timeout 15 --zip-file fileb://function-sqs.zip",
+    note: "Publica consumir-sqs. O invoke recebe uma mensagem e apaga com o ReceiptHandle.",
+  },
+  {
+    command: "cd ler-dynamodb && zip -q ../function-dynamodb.zip index.js",
+    note: "Empacota a função que lê o item da tabela Usuarios pela chave id.",
+  },
+  {
+    command:
+      "aws lambda create-function --function-name ler-dynamodb --runtime nodejs22.x --handler index.handler --role arn:aws:iam::000000000000:role/lambda --timeout 15 --zip-file fileb://function-dynamodb.zip",
+    note: "Publica ler-dynamodb. Sem id no payload, a função lê o item 1.",
+  },
+  {
+    command: "aws lambda get-function --function-name ola",
+    note: "Mostra a configuração da função e o endereço do código.",
+  },
+  {
+    command: "aws lambda update-function-configuration --function-name ola --timeout 10",
+    note: "Altera o timeout sem reenviar o zip.",
+  },
+  {
+    command:
+      'aws lambda invoke --function-name ola --payload \'{"nome":"floci"}\' --cli-binary-format raw-in-base64-out response.json',
+    note: "Executa a função e grava a resposta em response.json. O payload vai como JSON.",
+  },
+  {
+    command:
+      'aws lambda invoke --function-name ler-s3 --payload \'{"chave":"ola.txt"}\' --cli-binary-format raw-in-base64-out response.json',
+    note: "Lê o objeto ola.txt no bucket estudos-bucket.",
+  },
+  {
+    command:
+      "aws lambda invoke --function-name consumir-sqs --payload '{}' --cli-binary-format raw-in-base64-out response.json",
+    note: "Recebe uma mensagem da fila pedidos e apaga depois de tratar.",
+  },
+  {
+    command:
+      'aws lambda invoke --function-name ler-dynamodb --payload \'{"id":"1"}\' --cli-binary-format raw-in-base64-out response.json',
+    note: "Lê o item 1 da tabela Usuarios.",
+  },
+  { command: "cat response.json", note: "Lê a resposta gravada pelo invoke." },
+  { command: "aws lambda delete-function --function-name ola", note: "Apaga a função." },
+];
+
 export const S3_REFERENCE: CommandForm[] = [
   { command: "aws s3 ls", note: "Lista os buckets." },
   { command: "aws s3 mb s3://estudos-bucket", note: "Cria o bucket." },

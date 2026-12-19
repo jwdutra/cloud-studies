@@ -2,13 +2,13 @@
 
 O Terraform cria e altera a infraestrutura a partir de arquivos de texto. Ele compara esses arquivos com o state, o registro do que já existe, e aplica só a diferença. Numa empresa, o mesmo arquivo descreve o bucket, a fila e a tabela, e o time o aplica no ambiente de desenvolvimento e no de produção.
 
-Instale o Terraform só nesta sequência.
+O Terraform deste estudo roda em container. A pasta `TERRAFORM`, na raiz do projeto, é o workspace: os `.tf` incluídos nela são o código que o apply executa no Floci.
 
-Pré-requisito: [[inicio|preparação]] feita neste terminal. Crie a pasta `terraform` dentro de `Básico` e rode os comandos dentro dela.
+Pré-requisito: [[inicio|preparação]] feita neste terminal. O Floci AWS precisa estar em `http://localhost:4566`.
 
 ## Checklist
 
-- [ ] Instalar o Terraform
+- [ ] Subir o container do Terraform
 - [ ] Escrever o provider apontando para o Floci
 - [ ] Declarar bucket, fila e tabela
 - [ ] Inicializar
@@ -19,11 +19,14 @@ Pré-requisito: [[inicio|preparação]] feita neste terminal. Crie a pasta `terr
 
 ## Comandos
 
+Na raiz do projeto:
+
 ```bash
-brew install terraform
-mkdir -p terraform
-cd terraform
+./start-aws.sh start
+./start-terraform.sh start
 ```
+
+Dentro do container, `localhost` é o próprio container. O Floci publicado na porta 4566 aparece como `host.docker.internal`. Os arquivos abaixo já estão em `TERRAFORM`.
 
 `provider.tf`:
 
@@ -48,9 +51,9 @@ provider "aws" {
   s3_use_path_style           = true
 
   endpoints {
-    s3       = "http://localhost:4566"
-    sqs      = "http://localhost:4566"
-    dynamodb = "http://localhost:4566"
+    s3       = "http://host.docker.internal:4566"
+    sqs      = "http://host.docker.internal:4566"
+    dynamodb = "http://host.docker.internal:4566"
   }
 }
 ```
@@ -79,24 +82,34 @@ resource "aws_dynamodb_table" "usuarios" {
 ```
 
 ```bash
-terraform init
-terraform apply
-terraform destroy
-terraform apply
+./start-terraform.sh init
+./start-terraform.sh apply
+./start-terraform.sh destroy
+./start-terraform.sh apply
 ```
 
-`plan` mostra o que mudaria. `apply` cria. `destroy` apaga o que está no state. O state fica em `terraform.tfstate`, nesta pasta, não no S3.
+`plan` mostra o que mudaria. `apply` cria. `destroy` apaga o que está no state. O state fica em `TERRAFORM/terraform.tfstate`, não no S3.
+
+Para incluir outro código, grave os `.tf` em `TERRAFORM` e rode `init`, `plan` e `apply` de novo.
 
 ## Referência
 
-Estes são os comandos de uso diário do Terraform. Rode-os dentro da pasta `terraform`. Import, workspace e backend remoto ficam de fora.
+Estes são os comandos de uso diário do Terraform neste estudo. Import, workspace e backend remoto ficam de fora.
+
+### ./start-terraform.sh start
+
+Sobe o container e monta `TERRAFORM` em `/workspace`.
+
+```bash
+./start-terraform.sh start
+```
 
 ### terraform init
 
 Baixa o provider e prepara a pasta. Rode de novo quando `provider.tf` mudar.
 
 ```bash
-terraform init
+./start-terraform.sh init
 ```
 
 ### terraform fmt
@@ -104,7 +117,7 @@ terraform init
 Ajusta a indentação dos arquivos `.tf`.
 
 ```bash
-terraform fmt
+./start-terraform.sh fmt
 ```
 
 ### terraform validate
@@ -112,7 +125,7 @@ terraform fmt
 Confere a sintaxe e as referências, sem criar recurso.
 
 ```bash
-terraform validate
+./start-terraform.sh validate
 ```
 
 ### terraform plan
@@ -120,7 +133,7 @@ terraform validate
 Mostra o que seria criado, alterado ou apagado.
 
 ```bash
-terraform plan
+./start-terraform.sh plan
 ```
 
 ### terraform apply
@@ -128,7 +141,7 @@ terraform plan
 Aplica as mudanças e grava o state em `terraform.tfstate`.
 
 ```bash
-terraform apply
+./start-terraform.sh apply
 ```
 
 ### terraform destroy
@@ -136,7 +149,7 @@ terraform apply
 Apaga os recursos que estão no state.
 
 ```bash
-terraform destroy
+./start-terraform.sh destroy
 ```
 
 ### terraform state list
@@ -144,7 +157,7 @@ terraform destroy
 Lista os endereços dos recursos registrados no state.
 
 ```bash
-terraform state list
+./start-terraform.sh state list
 ```
 
 ### terraform show
@@ -152,5 +165,13 @@ terraform state list
 Mostra o state atual, ou o detalhe de um plano salvo.
 
 ```bash
-terraform show
+./start-terraform.sh show
+```
+
+### ./start-terraform.sh stop
+
+Para o container. Os arquivos em `TERRAFORM` permanecem.
+
+```bash
+./start-terraform.sh stop
 ```

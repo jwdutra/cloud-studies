@@ -15,7 +15,7 @@ O projeto vai sendo completado com o tempo, à medida que os estudos avançam. O
 
 ## O painel
 
-As telas abaixo são o estado atual. A AWS está no ar, com S3, SQS, DynamoDB e IAM em **Com exemplo**. Azure, GCP e OCI aparecem no dashboard e passam a **No ar** quando o emulador e o microserviço da nuvem estão ligados.
+As telas abaixo são o estado atual. A AWS está no ar, com S3, SQS, DynamoDB, IAM e Lambda em **Com exemplo**. Azure, GCP e OCI aparecem no dashboard e passam a **No ar** quando o emulador e o microserviço da nuvem estão ligados.
 
 ### Nuvens
 
@@ -43,6 +43,7 @@ O exemplo da fila `pedidos` mostra a configuração da console, o envio, o receb
 ├── start-azure.sh            Emulador Azure
 ├── start-gcp.sh              Emulador GCP
 ├── start-oci.sh              Emulador OCI
+├── start-terraform.sh        Terraform em container
 ├── launcher.sh               Inicia ou para um emulador, ou os quatro
 ├── start-all-services.sh     Microserviços da API
 ├── stop-all-services.sh
@@ -53,13 +54,14 @@ O exemplo da fila `pedidos` mostra a configuração da console, o envio, o receb
 ├── AZURE/data                Estado do emulador Azure
 ├── GCP/data                  Estado do emulador GCP
 ├── OCI/data                  Estado do emulador OCI
+├── TERRAFORM                 Código, state e Compose do Terraform
 ├── AWS/obsedian-aws          Caderno de estudo (Obsidian)
 └── docs/imagens              Telas de exemplo do painel
 ```
 
 O caderno está em `AWS/obsedian-aws`, com os níveis Básico, Intermediário e Avançado. O Básico já tem preparação, S3, SQS, DynamoDB, IAM, Lambda e Terraform. Intermediário e Avançado recebem o material quando o estudo chega neles.
 
-No painel, a AWS já tem exemplo de S3, SQS, DynamoDB e IAM. Esses serviços aparecem em **Com exemplo**. Os demais serviços em execução aparecem em **Sem exemplo** e sobem de grupo quando ganham um exemplo. Azure, GCP e OCI já têm dashboard, status e lista de serviços. Os exemplos dessas nuvens entram com o estudo de cada uma.
+No painel, a AWS já tem exemplo de S3, SQS, DynamoDB, IAM e Lambda. Esses serviços aparecem em **Com exemplo**. Os demais serviços em execução aparecem em **Sem exemplo** e sobem de grupo quando ganham um exemplo. Azure, GCP e OCI já têm dashboard, status e lista de serviços. Os exemplos dessas nuvens entram com o estudo de cada uma.
 
 | Exemplo | O que o painel faz |
 | --- | --- |
@@ -67,6 +69,7 @@ No painel, a AWS já tem exemplo de S3, SQS, DynamoDB e IAM. Esses serviços apa
 | SQS | Criar a fila `pedidos`, ajustar invisibilidade, retenção, atraso, tamanho e espera, enviar, receber e consumir |
 | DynamoDB | Criar a tabela `Usuarios` com a chave `id` em texto e capacidade sob demanda, gravar, ler, listar e apagar |
 | IAM | Criar o usuário `estudo`, ler o ARN, criar a policy que permite `s3:ListBucket` no bucket `estudos-bucket`, ler o ARN da policy, anexar e listar |
+| Lambda | Criar `ola` em Python ou `ola-node` em Node.js, e as funções Node.js `ler-s3`, `consumir-sqs` e `ler-dynamodb`, ler a configuração, alterar o timeout, invocar e apagar |
 
 Cada exemplo tem a aba **Comandos**, com o comando da AWS CLI usado na ação, a forma de referência do estudo e o link **Copiar para o terminal**. No painel, **Atualizar** relê os dados depois de um comando executado no terminal.
 
@@ -113,6 +116,14 @@ Sobe os quatro microserviços da API:
 ./start-all-services.sh
 ```
 
+Sobe o Terraform em container. A pasta `TERRAFORM` é o workspace: os `.tf` incluídos nela são o código que o apply executa no Floci.
+
+```bash
+./start-terraform.sh start
+./start-terraform.sh init
+./start-terraform.sh apply
+```
+
 Sobe o painel:
 
 ```bash
@@ -126,6 +137,7 @@ Para parar:
 ```bash
 ./start-front.sh stop
 ./stop-all-services.sh
+./start-terraform.sh stop
 ./start-aws.sh stop
 ```
 
@@ -168,12 +180,12 @@ A execução espera até 45 segundos. A chave e o endereço saem do apontamento 
 
 ### Exemplos na aplicação e no terminal
 
-Cada exemplo de S3, SQS, DynamoDB e IAM se faz no painel e se repete no terminal.
+Cada exemplo de S3, SQS, DynamoDB, IAM e Lambda se faz no painel e se repete no terminal.
 
 1. Faça a ação no **Painel**. A aba **Comandos** guarda a linha da AWS CLI e o que aconteceu.
 2. Em **Comandos**, use **Copiar para o terminal**. A linha entra no campo e o terminal aparece, se estiver oculto.
 3. Confira a linha e use **Executar**.
-4. Volte ao **Painel** e use **Atualizar**. O exemplo relê buckets, filas ou tabelas no destino.
+4. Volte ao **Painel** e use **Atualizar**. O exemplo relê buckets, filas, tabelas ou funções no destino.
 
 O mesmo comando vale num terminal do sistema quando o destino é o Floci local. O `eval` vale só para o terminal em que ele foi executado. Ele aponta a AWS CLI para o Floci, com a chave fictícia `test` e a região `us-east-1`.
 

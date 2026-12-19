@@ -15,6 +15,14 @@ AZURE/data/
 GCP/data/
 OCI/data/
 
+# Terraform local
+TERRAFORM/.terraform/
+TERRAFORM/*.tfstate
+TERRAFORM/*.tfstate.*
+TERRAFORM/crash.log
+TERRAFORM/crash.*.log
+TERRAFORM/.terraform.tfstate.lock.info
+
 # apontamento local/nuvem; pode conter chave
 APP/back/data/
 

@@ -150,6 +150,34 @@
       }
     },
     {
+      "label": "Terraform: Iniciar",
+      "type": "shell",
+      "command": "bash",
+      "args": ["${workspaceFolder}/start-terraform.sh", "start"],
+      "problemMatcher": [],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
+      "label": "Terraform: Parar",
+      "type": "shell",
+      "command": "bash",
+      "args": ["${workspaceFolder}/start-terraform.sh", "stop"],
+      "problemMatcher": [],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      }
+    },
+    {
       "label": "Floci: Parar todas",
       "type": "shell",
       "command": "bash",
