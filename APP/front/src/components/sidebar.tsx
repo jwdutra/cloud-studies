@@ -83,6 +83,16 @@ export function Sidebar() {
             </Link>
           );
         })}
+        <Link
+          href="/terraform"
+          className={`rounded-md px-2 py-1.5 text-sm ${
+            pathname === "/terraform"
+              ? "border-l-2 border-secondary-400 bg-primary-700 text-primary-50"
+              : "text-primary-800 hover:bg-primary-200/70 dark:text-primary-100 dark:hover:bg-primary-900"
+          }`}
+        >
+          Terraform
+        </Link>
       </nav>
 
       {cloud ? (

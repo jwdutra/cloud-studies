@@ -6,6 +6,7 @@ import { IamModule } from "./services/iam/iam.module";
 import { LambdaModule } from "./services/lambda/lambda.module";
 import { S3Module } from "./services/s3/s3.module";
 import { SqsModule } from "./services/sqs/sqs.module";
+import { TerraformModule } from "./services/terraform/terraform.module";
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { SqsModule } from "./services/sqs/sqs.module";
     DynamodbModule,
     IamModule,
     LambdaModule,
+    TerraformModule,
     CliModule,
   ],
 })

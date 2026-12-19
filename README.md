@@ -61,7 +61,7 @@ O exemplo da fila `pedidos` mostra a configuração da console, o envio, o receb
 
 O caderno está em `AWS/obsedian-aws`, com os níveis Básico, Intermediário e Avançado. O Básico já tem preparação, S3, SQS, DynamoDB, IAM, Lambda e Terraform. Intermediário e Avançado recebem o material quando o estudo chega neles.
 
-No painel, a AWS já tem exemplo de S3, SQS, DynamoDB, IAM e Lambda. Esses serviços aparecem em **Com exemplo**. Os demais serviços em execução aparecem em **Sem exemplo** e sobem de grupo quando ganham um exemplo. Azure, GCP e OCI já têm dashboard, status e lista de serviços. Os exemplos dessas nuvens entram com o estudo de cada uma.
+No painel, a AWS já tem exemplo de S3, SQS, DynamoDB, IAM e Lambda. Esses serviços aparecem em **Com exemplo**. Os demais serviços em execução aparecem em **Sem exemplo** e sobem de grupo quando ganham um exemplo. A sessão **Terraform** grava os `.tf` em `TERRAFORM` e chama `./start-terraform.sh`. Azure, GCP e OCI já têm dashboard, status e lista de serviços. Os exemplos dessas nuvens entram com o estudo de cada uma.
 
 | Exemplo | O que o painel faz |
 | --- | --- |
@@ -70,8 +70,9 @@ No painel, a AWS já tem exemplo de S3, SQS, DynamoDB, IAM e Lambda. Esses servi
 | DynamoDB | Criar a tabela `Usuarios` com a chave `id` em texto e capacidade sob demanda, gravar, ler, listar e apagar |
 | IAM | Criar o usuário `estudo`, ler o ARN, criar a policy que permite `s3:ListBucket` no bucket `estudos-bucket`, ler o ARN da policy, anexar e listar |
 | Lambda | Criar `ola` em Python ou `ola-node` em Node.js, e as funções Node.js `ler-s3`, `consumir-sqs` e `ler-dynamodb`, ler a configuração, alterar o timeout, invocar e apagar |
+| Terraform | Escrever e enviar os `.tf`, iniciar o container, init, plan, apply, destroy e ver a saída |
 
-Cada exemplo tem a aba **Comandos**, com o comando da AWS CLI usado na ação, a forma de referência do estudo e o link **Copiar para o terminal**. No painel, **Atualizar** relê os dados depois de um comando executado no terminal.
+Cada exemplo tem a aba **Comandos**, com o comando usado na ação, a forma de referência do estudo e o link para copiar. Nos serviços da AWS o comando é da AWS CLI e o link é **Copiar para o terminal**. Na sessão Terraform o comando é `./start-terraform.sh` e o link copia para a área de transferência. No painel, **Atualizar** relê os dados depois de um comando executado no terminal.
 
 ## Recursos necessários
 
@@ -148,6 +149,7 @@ No Cursor, o painel Run tem as mesmas ações: emuladores, API e front.
 | Peça | Endereço |
 | --- | --- |
 | Painel | http://localhost:3000 |
+| Sessão Terraform | http://localhost:3000/terraform |
 | API AWS, Swagger em `/api` | http://localhost:4010 |
 | API Azure | http://localhost:4011 |
 | API GCP | http://localhost:4012 |

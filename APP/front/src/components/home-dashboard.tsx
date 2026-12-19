@@ -12,9 +12,17 @@ interface CardState {
   health: HealthResponse | null;
 }
 
+interface TerraformCard {
+  running: boolean;
+  stateLabel: string;
+  files: string[];
+}
+
 export function HomeDashboard() {
   const [cards, setCards] = useState<CardState[]>(CLOUDS.map((cloud) => ({ cloud, health: null })));
+  const [terraform, setTerraform] = useState<TerraformCard | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const aws = CLOUDS.find((cloud) => cloud.id === "aws");
 
   useEffect(() => {
     let ignore = false;
@@ -35,10 +43,20 @@ export function HomeDashboard() {
         setLoaded(true);
       }
     });
+    if (aws) {
+      fetch(`${aws.apiUrl}/terraform`)
+        .then((response) => (response.ok ? (response.json() as Promise<TerraformCard>) : Promise.reject()))
+        .then((body) => {
+          if (!ignore) setTerraform(body);
+        })
+        .catch(() => {
+          if (!ignore) setTerraform(null);
+        });
+    }
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [aws]);
 
   return (
     <section>
@@ -96,6 +114,27 @@ export function HomeDashboard() {
           );
         })}
       </div>
+      <Link
+        href="/terraform"
+        className="mt-4 block overflow-hidden rounded-xl border border-primary-200 bg-white hover:border-primary-400 dark:border-primary-800 dark:bg-primary-900 dark:hover:border-primary-500"
+      >
+        <span className="flex h-1" aria-hidden="true">
+          <span className={terraform?.running ? "w-1/2 bg-primary-500" : "w-1/2 bg-primary-200"} />
+          <span className={terraform?.running ? "w-1/2 bg-secondary-500" : "w-1/2 bg-secondary-200"} />
+        </span>
+        <div className="p-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-medium text-primary-900 dark:text-primary-50">Terraform</h2>
+            <span className={terraform?.running ? livePill() : quietPill()}>
+              {!loaded ? "…" : terraform?.running ? "No ar" : "Parado"}
+            </span>
+          </div>
+          <p className="mt-3 text-sm leading-6 text-primary-700 dark:text-primary-200">
+            A sessão grava os <span className="font-mono">.tf</span> em <span className="font-mono">TERRAFORM</span> e
+            chama <span className="font-mono">./start-terraform.sh</span>. O apply cria os recursos no Floci.
+          </p>
+        </div>
+      </Link>
     </section>
   );
 }

@@ -200,6 +200,19 @@ export const LAMBDA_REFERENCE: CommandForm[] = [
   { command: "aws lambda delete-function --function-name ola", note: "Apaga a função." },
 ];
 
+export const TERRAFORM_REFERENCE: CommandForm[] = [
+  { command: "./start-terraform.sh start", note: "Sobe o container e monta a pasta TERRAFORM." },
+  { command: "./start-terraform.sh init", note: "Baixa o provider e prepara a pasta." },
+  { command: "./start-terraform.sh fmt", note: "Ajusta a indentação dos arquivos .tf." },
+  { command: "./start-terraform.sh validate", note: "Confere a sintaxe e as referências, sem criar recurso." },
+  { command: "./start-terraform.sh plan", note: "Mostra o que seria criado, alterado ou apagado." },
+  { command: "./start-terraform.sh apply", note: "Aplica o código da pasta TERRAFORM no Floci e grava o state." },
+  { command: "./start-terraform.sh destroy", note: "Apaga os recursos que estão no state." },
+  { command: "./start-terraform.sh state list", note: "Lista os endereços dos recursos registrados no state." },
+  { command: "./start-terraform.sh show", note: "Mostra o state atual." },
+  { command: "./start-terraform.sh stop", note: "Para o container. Os arquivos em TERRAFORM permanecem." },
+];
+
 export const S3_REFERENCE: CommandForm[] = [
   { command: "aws s3 ls", note: "Lista os buckets." },
   { command: "aws s3 mb s3://estudos-bucket", note: "Cria o bucket." },
@@ -273,7 +286,15 @@ export function ExampleTabs({
   );
 }
 
-function CommandLine({ command, tone = "session" }: { command: string; tone?: "session" | "reference" }) {
+function CommandLine({
+  command,
+  tone = "session",
+  copyToTerminal = true,
+}: {
+  command: string;
+  tone?: "session" | "reference";
+  copyToTerminal?: boolean;
+}) {
   const border = tone === "reference" ? "border-primary-300 dark:border-primary-700" : "border-secondary-500";
   return (
     <div className="mt-2">
@@ -282,21 +303,41 @@ function CommandLine({ command, tone = "session" }: { command: string; tone?: "s
       >
         {command}
       </pre>
-      <button type="button" className={`mt-1 text-xs ${textLink}`} onClick={() => sendCommandToTerminal(command)}>
-        Copiar para o terminal
-      </button>
+      {copyToTerminal ? (
+        <button type="button" className={`mt-1 text-xs ${textLink}`} onClick={() => sendCommandToTerminal(command)}>
+          Copiar para o terminal
+        </button>
+      ) : (
+        <button
+          type="button"
+          className={`mt-1 text-xs ${textLink}`}
+          onClick={() => {
+            void navigator.clipboard.writeText(command);
+          }}
+        >
+          Copiar
+        </button>
+      )}
     </div>
   );
 }
 
-export function CommandJournal({ history, reference }: { history: CommandEntry[]; reference: CommandForm[] }) {
+export function CommandJournal({
+  history,
+  reference,
+  sessionHint = "Cada ação do painel aparece aqui com o comando da AWS CLI e os valores usados. O mais recente fica no topo.",
+  copyToTerminal = true,
+}: {
+  history: CommandEntry[];
+  reference: CommandForm[];
+  sessionHint?: string;
+  copyToTerminal?: boolean;
+}) {
   return (
     <div className="mt-6 max-w-3xl">
       <h2 className="text-sm font-medium uppercase tracking-wide text-primary-700 dark:text-primary-200">Nesta sessão</h2>
       <span className="mt-1 block h-0.5 w-10 rounded-full bg-primary-400" />
-      <p className="mt-2 text-sm leading-6 text-primary-700 dark:text-primary-200">
-        Cada ação do painel aparece aqui com o comando da AWS CLI e os valores usados. O mais recente fica no topo.
-      </p>
+      <p className="mt-2 text-sm leading-6 text-primary-700 dark:text-primary-200">{sessionHint}</p>
       {history.length === 0 ? (
         <p className="mt-3 text-sm text-primary-500">Ainda não houve ação nesta visita.</p>
       ) : (
@@ -311,7 +352,7 @@ export function CommandJournal({ history, reference }: { history: CommandEntry[]
                 <span className="font-mono text-xs text-primary-500">{entry.at}</span>
               </div>
               <p className="mt-2 text-sm leading-6 text-primary-800 dark:text-primary-100">{entry.note}</p>
-              <CommandLine command={entry.command} />
+              <CommandLine command={entry.command} copyToTerminal={copyToTerminal} />
             </li>
           ))}
         </ul>
@@ -325,7 +366,7 @@ export function CommandJournal({ history, reference }: { history: CommandEntry[]
         {reference.map((item) => (
           <li key={item.command}>
             <p className="text-sm leading-6 text-primary-800 dark:text-primary-100">{item.note}</p>
-            <CommandLine command={item.command} tone="reference" />
+            <CommandLine command={item.command} tone="reference" copyToTerminal={copyToTerminal} />
           </li>
         ))}
       </ul>

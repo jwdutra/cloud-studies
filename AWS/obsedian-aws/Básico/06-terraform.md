@@ -92,6 +92,10 @@ resource "aws_dynamodb_table" "usuarios" {
 
 Para incluir outro código, grave os `.tf` em `TERRAFORM` e rode `init`, `plan` e `apply` de novo.
 
+## No painel
+
+Abra http://localhost:3000/terraform. O editor mostra os `.tf` da pasta `TERRAFORM`. **Enviar** grava o arquivo. Os botões **Iniciar**, **Init**, **Fmt**, **Validate**, **Plan**, **Apply**, **State list**, **Show**, **Destroy** e **Parar** chamam `./start-terraform.sh`. A saída do comando aparece na sessão. Apply e destroy seguem sem confirmação, porque o painel não tem terminal interativo. A aba **Comandos** registra o script de cada ação.
+
 ## Referência
 
 Estes são os comandos de uso diário do Terraform neste estudo. Import, workspace e backend remoto ficam de fora.

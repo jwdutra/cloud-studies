@@ -10,7 +10,7 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle("Floci AWS")
     .setDescription(
-      "Microserviço de estudo da AWS. O S3 está em src/services/s3, o SQS em src/services/sqs, o DynamoDB em src/services/dynamodb, o IAM em src/services/iam e a Lambda em src/services/lambda. A Lambda publica o cumprimento e as funções Node.js que leem o S3, consomem o SQS e leem o DynamoDB. Os cinco chamam o destino com o SDK oficial. O terminal em src/services/cli executa a AWS CLI nesse mesmo destino.",
+      "Microserviço de estudo da AWS. O S3 está em src/services/s3, o SQS em src/services/sqs, o DynamoDB em src/services/dynamodb, o IAM em src/services/iam e a Lambda em src/services/lambda. A Lambda publica o cumprimento e as funções Node.js que leem o S3, consomem o SQS e leem o DynamoDB. O Terraform em src/services/terraform grava os .tf em TERRAFORM e executa start-terraform.sh. Os cinco serviços de nuvem chamam o destino com o SDK oficial. O terminal em src/services/cli executa a AWS CLI nesse mesmo destino.",
     )
     .setVersion("1.0")
     .build();
