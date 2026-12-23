@@ -15,6 +15,7 @@
     "debug:oci": "npm run build && node --inspect=127.0.0.1:9232 dist/apps/oci/src/main.js"
   },
   "dependencies": {
+    "@aws-sdk/client-apigatewayv2": "^3.1197.0",
     "@aws-sdk/client-cloudwatch-logs": "^3.1197.0",
     "@aws-sdk/client-dynamodb": "^3.1190.0",
     "@aws-sdk/client-iam": "^3.1191.0",

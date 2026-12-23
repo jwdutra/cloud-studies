@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { FlociModule } from "../../../libs/floci/src";
+import { ApigatewayModule } from "./services/apigateway/apigateway.module";
 import { CliModule } from "./services/cli/cli.module";
 import { DynamodbModule } from "./services/dynamodb/dynamodb.module";
 import { IamModule } from "./services/iam/iam.module";
@@ -15,7 +16,7 @@ import { TerraformModule } from "./services/terraform/terraform.module";
       cloud: "aws",
       title: "Floci AWS",
       emulatorUrl: process.env.FLOCI_AWS_URL ?? "http://localhost:4566",
-      implementedServices: ["s3", "sqs", "dynamodb", "iam", "lambda", "sns"],
+      implementedServices: ["s3", "sqs", "dynamodb", "iam", "lambda", "sns", "apigatewayv2"],
     }),
     S3Module,
     SqsModule,
@@ -23,6 +24,7 @@ import { TerraformModule } from "./services/terraform/terraform.module";
     IamModule,
     LambdaModule,
     SnsModule,
+    ApigatewayModule,
     TerraformModule,
     CliModule,
   ],

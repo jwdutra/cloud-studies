@@ -4,8 +4,9 @@ export const PYTHON_RUNTIME = "python3.12";
 export const NODE_RUNTIME = "nodejs22.x";
 export const EXAMPLE_ENV = "CLOUD_STUDIES_EXAMPLE";
 
-export type ExampleId = "ola" | "s3" | "sqs" | "dynamodb" | "sns";
+export type ExampleId = "ola" | "s3" | "sqs" | "dynamodb" | "sns" | "http";
 export const SNS_FUNCTION = "consumir-sns";
+export const HTTP_FUNCTION = "ola-http";
 
 export interface StudyPackage {
   example: ExampleId;
@@ -102,6 +103,34 @@ export const SNS_SOURCE = `exports.handler = async (event) => {
     return { mensagem: null, topico, aviso: "Publique no tópico pedidos." };
   }
   return { mensagem, topico };
+};
+`;
+
+export const HTTP_SOURCE = `exports.handler = async (event) => {
+  const query = event.queryStringParameters?.mensagem ?? event.queryStringParameters?.nome;
+  let corpo = null;
+  if (typeof event.body === "string" && event.body) {
+    try {
+      const parsed = JSON.parse(event.body);
+      corpo = parsed.mensagem ?? parsed.nome ?? null;
+    } catch {
+      corpo = event.body;
+    }
+  }
+  const mensagem = query ?? corpo ?? event.mensagem ?? event.nome ?? null;
+  const rota = event.rawPath ?? event.requestContext?.http?.path ?? null;
+  console.log(JSON.stringify({ mensagem, rota }));
+  const resposta = mensagem
+    ? { mensagem, consumida: true }
+    : { mensagem: null, consumida: false, aviso: "Envie a mensagem no corpo ou na query." };
+  if (event.requestContext || event.version === "2.0" || event.body !== undefined || event.queryStringParameters) {
+    return {
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(resposta),
+    };
+  }
+  return resposta;
 };
 `;
 
@@ -203,6 +232,17 @@ export const PACKAGES: Record<string, StudyPackage> = {
     timeout: 15,
     defaultName: SNS_FUNCTION,
   },
+  [`http:${NODE_RUNTIME}`]: {
+    example: "http",
+    runtime: NODE_RUNTIME,
+    handler: "index.handler",
+    filename: "index.js",
+    zipName: "function-http.zip",
+    folder: "ola-http",
+    source: HTTP_SOURCE,
+    timeout: 15,
+    defaultName: HTTP_FUNCTION,
+  },
 };
 
 const NAME_EXAMPLE: Record<string, ExampleId> = {
@@ -210,10 +250,11 @@ const NAME_EXAMPLE: Record<string, ExampleId> = {
   "consumir-sqs": "sqs",
   "ler-dynamodb": "dynamodb",
   "consumir-sns": "sns",
+  "ola-http": "http",
 };
 
 export function isExampleId(value: string): value is ExampleId {
-  return value === "ola" || value === "s3" || value === "sqs" || value === "dynamodb" || value === "sns";
+  return value === "ola" || value === "s3" || value === "sqs" || value === "dynamodb" || value === "sns" || value === "http";
 }
 
 export function exampleOf(name: string, runtime: string, stored?: string): ExampleId {

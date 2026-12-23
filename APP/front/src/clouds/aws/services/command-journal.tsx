@@ -211,7 +211,66 @@ export const LAMBDA_REFERENCE: CommandForm[] = [
     note: "Lê o texto no invoke. O disparo do SNS chega em Records[0].Sns.Message.",
   },
   { command: "cat response.json", note: "Lê a resposta gravada pelo invoke." },
+  {
+    command: "cd ola-http && zip -q ../function-http.zip index.js",
+    note: "Empacota a função que consome a mensagem HTTP do API Gateway.",
+  },
+  {
+    command:
+      "aws lambda create-function --function-name ola-http --runtime nodejs22.x --handler index.handler --role arn:aws:iam::000000000000:role/lambda --timeout 15 --zip-file fileb://function-http.zip",
+    note: "Publica ola-http. O gateway entrega body e queryStringParameters; o invoke de estudo pode mandar mensagem.",
+  },
+  {
+    command:
+      'aws lambda invoke --function-name ola-http --payload \'{"mensagem":"pedido.criado"}\' --cli-binary-format raw-in-base64-out response.json',
+    note: "Lê o texto no invoke. O pedido HTTP chega em body.",
+  },
   { command: "aws lambda delete-function --function-name ola", note: "Apaga a função." },
+];
+
+export const APIGATEWAY_REFERENCE: CommandForm[] = [
+  { command: "aws apigatewayv2 get-apis", note: "Lista as HTTP APIs, com id, nome e endpoint." },
+  {
+    command: "cd ola-http && zip -q ../function-http.zip index.js",
+    note: "Empacota o handler que consome a mensagem. O zip leva index.js.",
+  },
+  {
+    command:
+      "aws lambda create-function --function-name ola-http --runtime nodejs22.x --handler index.handler --role arn:aws:iam::000000000000:role/lambda --timeout 15 --zip-file fileb://function-http.zip",
+    note: "Publica a função que lê o corpo HTTP e registra a mensagem.",
+  },
+  {
+    command:
+      "aws apigatewayv2 create-api --name ola-http --protocol-type HTTP --target arn:aws:lambda:us-east-1:000000000000:function:ola-http",
+    note: "Cria a HTTP API. O --target cria a rota, a integração com a Lambda e a publicação.",
+  },
+  {
+    command: 'aws apigatewayv2 get-apis --query "Items[?Name==\'ola-http\'].ApiId" --output text',
+    note: "Guarda o id. A URL local usa esse id em execute-api.localhost.floci.io.",
+  },
+  {
+    command:
+      'aws lambda add-permission --function-name ola-http --statement-id apigw-ola-http --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn "arn:aws:execute-api:us-east-1:000000000000:$API_ID/*/*"',
+    note: "Autoriza esta API a chamar a função.",
+  },
+  {
+    command: 'aws apigatewayv2 get-api --api-id "$API_ID"',
+    note: "Mostra uma API pelo id.",
+  },
+  {
+    command: 'aws apigatewayv2 get-integrations --api-id "$API_ID"',
+    note: "Mostra a integração. AWS_PROXY e o ARN da função confirmam o destino.",
+  },
+  {
+    command:
+      'curl -X POST "http://$API_ID.execute-api.localhost.floci.io:4566/" -H \'content-type: application/json\' -d \'{"mensagem":"pedido.criado"}\'',
+    note: "Envia a mensagem. A Lambda consome o corpo e devolve o texto.",
+  },
+  {
+    command: "aws logs filter-log-events --log-group-name /aws/lambda/ola-http --filter-pattern mensagem",
+    note: "Lê no log da função a mensagem que o API Gateway entregou.",
+  },
+  { command: 'aws apigatewayv2 delete-api --api-id "$API_ID"', note: "Apaga a API." },
 ];
 
 export const SNS_REFERENCE: CommandForm[] = [

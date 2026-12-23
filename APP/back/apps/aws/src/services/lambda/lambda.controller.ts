@@ -27,7 +27,7 @@ export class LambdaController {
   @HttpCode(201)
   @ApiOperation({
     summary:
-      "Cria a função com o handler de estudo em Python ou Node.js. Os exemplos s3, sqs, dynamodb e sns leem o bucket, a fila, a tabela ou o aviso do tópico. Equivale a empacotar o zip e a aws lambda create-function.",
+      "Cria a função com o handler de estudo em Python ou Node.js. Os exemplos s3, sqs, dynamodb, sns e http leem o bucket, a fila, a tabela, o aviso do tópico ou a mensagem HTTP. Equivale a empacotar o zip e a aws lambda create-function.",
   })
   @ApiOkResponse({ type: FunctionDetailDto })
   createFunction(@Body() body: CreateFunctionDto): Promise<FunctionDetailDto> {

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ServicePanel } from "@/components/service-panel";
+import { ApigatewayPanel } from "@/clouds/aws/services/apigateway-panel";
 import { DynamodbPanel } from "@/clouds/aws/services/dynamodb-panel";
 import { IamPanel } from "@/clouds/aws/services/iam-panel";
 import { LambdaPanel } from "@/clouds/aws/services/lambda-panel";
@@ -36,5 +37,6 @@ async function ServiceContent({
   if (cloud.id === "aws" && servico === "iam") return <IamPanel />;
   if (cloud.id === "aws" && servico === "lambda") return <LambdaPanel />;
   if (cloud.id === "aws" && servico === "sns") return <SnsPanel />;
+  if (cloud.id === "aws" && servico === "apigatewayv2") return <ApigatewayPanel />;
   return <ServicePanel cloudId={cloud.id as CloudId} serviceName={servico} />;
 }

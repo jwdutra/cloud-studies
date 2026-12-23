@@ -22,12 +22,14 @@ provider "aws" {
   s3_use_path_style           = true
 
   endpoints {
-    dynamodb = "http://host.docker.internal:4566"
-    iam      = "http://host.docker.internal:4566"
-    lambda   = "http://host.docker.internal:4566"
-    s3       = "http://host.docker.internal:4566"
-    sns      = "http://host.docker.internal:4566"
-    sqs      = "http://host.docker.internal:4566"
-    sts      = "http://host.docker.internal:4566"
+    apigateway   = "http://host.docker.internal:4566"
+    apigatewayv2 = "http://host.docker.internal:4566"
+    dynamodb     = "http://host.docker.internal:4566"
+    iam          = "http://host.docker.internal:4566"
+    lambda       = "http://host.docker.internal:4566"
+    s3           = "http://host.docker.internal:4566"
+    sns          = "http://host.docker.internal:4566"
+    sqs          = "http://host.docker.internal:4566"
+    sts          = "http://host.docker.internal:4566"
   }
 }

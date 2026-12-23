@@ -8,7 +8,7 @@ import { stateLabel } from "@/lib/labels";
 import { cautionLink, fieldClass, livePill, primaryButton, quietPill, secondaryButton, textLink } from "@/lib/ui";
 import { CommandJournal, ExampleTabs, LAMBDA_REFERENCE, remember, shellQuote, type CommandEntry } from "./command-journal";
 
-type ExampleId = "ola" | "s3" | "sqs" | "dynamodb" | "sns";
+type ExampleId = "ola" | "s3" | "sqs" | "dynamodb" | "sns" | "http";
 
 interface FunctionItem {
   name: string;
@@ -132,6 +132,33 @@ const SNS_SOURCE = `exports.handler = async (event) => {
   return { mensagem, topico };
 };
 `;
+const HTTP_SOURCE = `exports.handler = async (event) => {
+  const query = event.queryStringParameters?.mensagem ?? event.queryStringParameters?.nome;
+  let corpo = null;
+  if (typeof event.body === "string" && event.body) {
+    try {
+      const parsed = JSON.parse(event.body);
+      corpo = parsed.mensagem ?? parsed.nome ?? null;
+    } catch {
+      corpo = event.body;
+    }
+  }
+  const mensagem = query ?? corpo ?? event.mensagem ?? event.nome ?? null;
+  const rota = event.rawPath ?? event.requestContext?.http?.path ?? null;
+  console.log(JSON.stringify({ mensagem, rota }));
+  const resposta = mensagem
+    ? { mensagem, consumida: true }
+    : { mensagem: null, consumida: false, aviso: "Envie a mensagem no corpo ou na query." };
+  if (event.requestContext || event.version === "2.0" || event.body !== undefined || event.queryStringParameters) {
+    return {
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(resposta),
+    };
+  }
+  return resposta;
+};
+`;
 const DYNAMODB_SOURCE = `const { DynamoDBClient, GetItemCommand } = require("@aws-sdk/client-dynamodb");
 
 const dynamo = new DynamoDBClient({});
@@ -230,6 +257,17 @@ const STUDIES: StudyView[] = [
     timeout: 15,
     defaultName: "consumir-sns",
   },
+  {
+    example: "http",
+    runtime: NODE_RUNTIME,
+    handler: "index.handler",
+    filename: "index.js",
+    zipName: "function-http.zip",
+    folder: "ola-http",
+    source: HTTP_SOURCE,
+    timeout: 15,
+    defaultName: "ola-http",
+  },
 ];
 
 const EXAMPLE_LABEL: Record<ExampleId, string> = {
@@ -238,10 +276,11 @@ const EXAMPLE_LABEL: Record<ExampleId, string> = {
   sqs: "Consumir SQS",
   dynamodb: "Ler DynamoDB",
   sns: "Consumir SNS",
+  http: "Consumir HTTP",
 };
 
 function asExample(value: string | undefined): ExampleId {
-  if (value === "s3" || value === "sqs" || value === "dynamodb" || value === "sns") return value;
+  if (value === "s3" || value === "sqs" || value === "dynamodb" || value === "sns" || value === "http") return value;
   return "ola";
 }
 
@@ -293,7 +332,7 @@ function invokePayload(
   if (example === "s3") return chave.trim() ? { chave: chave.trim() } : {};
   if (example === "dynamodb") return id.trim() ? { id: id.trim() } : {};
   if (example === "sqs") return {};
-  if (example === "sns") return mensagem.trim() ? { mensagem: mensagem.trim() } : {};
+  if (example === "sns" || example === "http") return mensagem.trim() ? { mensagem: mensagem.trim() } : {};
   return nome.trim() ? { nome: nome.trim() } : {};
 }
 
@@ -501,8 +540,9 @@ export function LambdaPanel() {
             A função executa quando o invoke chega e encerra quando a resposta sai. O handler é o ponto de entrada. O
             cumprimento usa <span className="font-mono">handler.py</span> ou <span className="font-mono">index.js</span>.
             As funções Node.js também leem <span className="font-mono">estudos-bucket</span>, consomem a fila{" "}
-            <span className="font-mono">pedidos</span>, leem a tabela <span className="font-mono">Usuarios</span> e leem o
-            aviso do tópico <span className="font-mono">pedidos</span>. Estado
+            <span className="font-mono">pedidos</span>, leem a tabela <span className="font-mono">Usuarios</span>, leem o
+            aviso do tópico <span className="font-mono">pedidos</span> e consomem a mensagem HTTP da API{" "}
+            <span className="font-mono">ola-http</span>. Estado
             no emulador: <span className={state === "em execução" ? livePill() : "font-mono"}>{state}</span>.
           </p>
         </div>
@@ -786,6 +826,11 @@ export function LambdaPanel() {
                 O invoke entrega o texto em <span className="font-mono">mensagem</span>. Quando o tópico chama a função, o
                 mesmo texto chega em <span className="font-mono">Records[0].Sns.Message</span>.
               </>
+            ) : invokeExample === "http" ? (
+              <>
+                O invoke entrega o texto em <span className="font-mono">mensagem</span>. Quando o API Gateway chama a
+                função, o mesmo texto chega em <span className="font-mono">body</span>.
+              </>
             ) : (
               <>
                 O invoke entrega o evento ao handler. Se <span className="font-mono">nome</span> vier vazio, a função
@@ -836,6 +881,13 @@ export function LambdaPanel() {
               <Field
                 label="Mensagem no payload"
                 hint='Vai em {"mensagem":"..."}. No disparo do tópico, o texto chega em Records[0].Sns.Message.'
+                value={aviso}
+                onChange={setAviso}
+              />
+            ) : invokeExample === "http" ? (
+              <Field
+                label="Mensagem no payload"
+                hint='Vai em {"mensagem":"..."}. No pedido HTTP, o texto chega em body.'
                 value={aviso}
                 onChange={setAviso}
               />

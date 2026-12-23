@@ -17,6 +17,7 @@ Pré-requisito: [[inicio|preparação]] feita neste terminal.
 - [ ] Ligar o bucket para chamar a função quando um objeto entra
 - [ ] Ligar a fila para chamar a função quando uma mensagem chega
 - [ ] Ligar o tópico para chamar a função quando uma mensagem é publicada
+- [ ] Ligar a HTTP API para chamar a função quando a mensagem chega
 - [ ] Confirmar o disparo no log da função
 
 ## Comandos
@@ -380,6 +381,19 @@ aws lambda create-function \
 ```
 
 A inscrição, a permissão e a publicação estão no exemplo de SNS. Sem `add-permission`, o tópico não chama a função.
+
+### Mensagem no API Gateway
+
+A HTTP API chama a função `ola-http`. O handler lê `body` e `queryStringParameters`. A sequência completa está em [[08-api-gateway|8. API Gateway]].
+
+```bash
+aws apigatewayv2 create-api \
+  --name ola-http \
+  --protocol-type HTTP \
+  --target arn:aws:lambda:us-east-1:000000000000:function:ola-http
+```
+
+O `--target` cria a rota, a integração e a publicação. A URL local usa o id da API em `execute-api.localhost.floci.io`.
 
 ## Referência
 
