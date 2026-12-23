@@ -14,6 +14,10 @@ Pré-requisito: [[inicio|preparação]] feita neste terminal. O bucket `estudos-
 - [ ] Ler o ARN da policy
 - [ ] Anexar a policy ao usuário
 - [ ] Listar as policies do usuário
+- [ ] Criar a role `lambda`
+- [ ] Ler o ARN da role
+- [ ] Anexar a policy à role
+- [ ] Listar as policies da role
 
 ## Comandos
 
@@ -37,6 +41,24 @@ aws iam list-attached-user-policies --user-name estudo
 ```
 
 `Action` é o que a policy permite. `Resource` é sobre qual bucket. `Allow` libera essa combinação.
+
+A Lambda não usa o usuário `estudo`. Ela assume uma role. O documento de confiança diz que o serviço `lambda.amazonaws.com` pode fazer `sts:AssumeRole`.
+
+```bash
+aws iam create-role \
+  --role-name lambda \
+  --assume-role-policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"lambda.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
+
+aws iam get-role --role-name lambda
+
+aws iam attach-role-policy \
+  --role-name lambda \
+  --policy-arn arn:aws:iam::000000000000:policy/EstudoListarBucket
+
+aws iam list-attached-role-policies --role-name lambda
+```
+
+O campo `Arn` de `get-role` tem a forma `arn:aws:iam::000000000000:role/lambda`. É esse ARN que o `create-function` da Lambda recebe em `--role`.
 
 ## Referência
 
@@ -154,4 +176,38 @@ Anexa uma policy a uma role.
 aws iam attach-role-policy \
   --role-name lambda \
   --policy-arn arn:aws:iam::000000000000:policy/EstudoListarBucket
+```
+
+### aws iam list-attached-role-policies
+
+Lista as policies anexadas à role.
+
+```bash
+aws iam list-attached-role-policies --role-name lambda
+```
+
+### aws iam list-roles
+
+Lista as roles.
+
+```bash
+aws iam list-roles
+```
+
+### aws iam detach-role-policy
+
+Remove a policy da role. A policy continua existindo.
+
+```bash
+aws iam detach-role-policy \
+  --role-name lambda \
+  --policy-arn arn:aws:iam::000000000000:policy/EstudoListarBucket
+```
+
+### aws iam delete-role
+
+Apaga a role. As policies anexadas precisam ser removidas antes.
+
+```bash
+aws iam delete-role --role-name lambda
 ```

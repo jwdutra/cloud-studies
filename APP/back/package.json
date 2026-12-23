@@ -15,10 +15,12 @@
     "debug:oci": "npm run build && node --inspect=127.0.0.1:9232 dist/apps/oci/src/main.js"
   },
   "dependencies": {
+    "@aws-sdk/client-cloudwatch-logs": "^3.1197.0",
     "@aws-sdk/client-dynamodb": "^3.1190.0",
     "@aws-sdk/client-iam": "^3.1191.0",
     "@aws-sdk/client-lambda": "^3.1193.0",
     "@aws-sdk/client-s3": "^3.1190.0",
+    "@aws-sdk/client-sns": "^3.1197.0",
     "@aws-sdk/client-sqs": "^3.1190.0",
     "@nestjs/common": "^12.7.0",
     "@nestjs/core": "^12.7.0",

@@ -15,7 +15,7 @@ O projeto vai sendo completado com o tempo, à medida que os estudos avançam. O
 
 ## O painel
 
-As telas abaixo são o estado atual. A AWS está no ar, com S3, SQS, DynamoDB, IAM e Lambda em **Com exemplo**. Azure, GCP e OCI aparecem no dashboard e passam a **No ar** quando o emulador e o microserviço da nuvem estão ligados.
+As telas abaixo são o estado atual. A AWS está no ar, com S3, SQS, SNS, DynamoDB, IAM e Lambda em **Com exemplo**. Azure, GCP e OCI aparecem no dashboard e passam a **No ar** quando o emulador e o microserviço da nuvem estão ligados.
 
 ### Nuvens
 
@@ -59,18 +59,19 @@ O exemplo da fila `pedidos` mostra a configuração da console, o envio, o receb
 └── docs/imagens              Telas de exemplo do painel
 ```
 
-O caderno está em `AWS/obsedian-aws`, com os níveis Básico, Intermediário e Avançado. O Básico já tem preparação, S3, SQS, DynamoDB, IAM, Lambda e Terraform. Intermediário e Avançado recebem o material quando o estudo chega neles.
+O caderno está em `AWS/obsedian-aws`, com os níveis Básico, Intermediário e Avançado. O Básico já tem preparação, S3, SQS, DynamoDB, IAM, Lambda, SNS, API Gateway, CloudWatch Logs e Terraform. Intermediário e Avançado recebem o material quando o estudo chega neles.
 
-No painel, a AWS já tem exemplo de S3, SQS, DynamoDB, IAM e Lambda. Esses serviços aparecem em **Com exemplo**. Os demais serviços em execução aparecem em **Sem exemplo** e sobem de grupo quando ganham um exemplo. A sessão **Terraform** grava os `.tf` em `TERRAFORM` e chama `./start-terraform.sh`. Azure, GCP e OCI já têm dashboard, status e lista de serviços. Os exemplos dessas nuvens entram com o estudo de cada uma.
+No painel, a AWS já tem exemplo de S3, SQS, SNS, DynamoDB, IAM e Lambda. Esses serviços aparecem em **Com exemplo**. Os demais serviços em execução aparecem em **Sem exemplo** e sobem de grupo quando ganham um exemplo. A sessão **Terraform** grava os `.tf` em `TERRAFORM` e chama `./start-terraform.sh`. Azure, GCP e OCI já têm dashboard, status e lista de serviços. Os exemplos dessas nuvens entram com o estudo de cada uma.
 
 | Exemplo | O que o painel faz |
 | --- | --- |
 | S3 | Criar bucket, gravar e ler um texto, listar, apagar objeto e apagar bucket |
 | SQS | Criar a fila `pedidos`, ajustar invisibilidade, retenção, atraso, tamanho e espera, enviar, receber e consumir |
+| SNS | Criar o tópico `pedidos`, inscrever a função `consumir-sns` e a fila `pedidos`, publicar e ler o consumo no log da função |
 | DynamoDB | Criar a tabela `Usuarios` com a chave `id` em texto e capacidade sob demanda, gravar, ler, listar e apagar |
 | IAM | Criar o usuário `estudo`, ler o ARN, criar a policy que permite `s3:ListBucket` no bucket `estudos-bucket`, ler o ARN da policy, anexar e listar |
-| Lambda | Criar `ola` em Python ou `ola-node` em Node.js, e as funções Node.js `ler-s3`, `consumir-sqs` e `ler-dynamodb`, ler a configuração, alterar o timeout, invocar e apagar |
-| Terraform | Escrever e enviar os `.tf`, iniciar o container, init, plan, apply, destroy e ver a saída |
+| Lambda | Criar `ola` em Python ou `ola-node` em Node.js, e as funções Node.js `ler-s3`, `consumir-sqs`, `ler-dynamodb` e `consumir-sns`, ler a configuração, alterar o timeout, invocar e apagar |
+| Terraform | Escrever e enviar os `.tf`, iniciar o container, init, plan, apply, destroy e ver a saída. O apply cria o bucket, a fila, a tabela, o tópico `pedidos-terraform` e a função `consumir-sns-terraform` |
 
 Cada exemplo tem a aba **Comandos**, com o comando usado na ação, a forma de referência do estudo e o link para copiar. Nos serviços da AWS o comando é da AWS CLI e o link é **Copiar para o terminal**. Na sessão Terraform o comando é `./start-terraform.sh` e o link copia para a área de transferência. No painel, **Atualizar** relê os dados depois de um comando executado no terminal.
 
@@ -182,7 +183,7 @@ A execução espera até 45 segundos. A chave e o endereço saem do apontamento 
 
 ### Exemplos na aplicação e no terminal
 
-Cada exemplo de S3, SQS, DynamoDB, IAM e Lambda se faz no painel e se repete no terminal.
+Cada exemplo de S3, SQS, SNS, DynamoDB, IAM e Lambda se faz no painel e se repete no terminal.
 
 1. Faça a ação no **Painel**. A aba **Comandos** guarda a linha da AWS CLI e o que aconteceu.
 2. Em **Comandos**, use **Copiar para o terminal**. A linha entra no campo e o terminal aparece, se estiver oculto.

@@ -6,13 +6,14 @@ export class CreateFunctionDto {
 
   @ApiPropertyOptional({
     example: "python3.12",
-    description: "Runtime de estudo: python3.12 ou nodejs22.x. Em branco usa python3.12 no cumprimento e nodejs22.x nos exemplos de S3, SQS e DynamoDB.",
+    description:
+      "Runtime de estudo: python3.12 ou nodejs22.x. Em branco usa python3.12 no cumprimento e nodejs22.x nos exemplos de S3, SQS, DynamoDB e SNS.",
   })
   runtime?: string;
 
   @ApiPropertyOptional({
     example: "ola",
-    description: "Exemplo: ola, s3, sqs ou dynamodb. S3, SQS e DynamoDB usam nodejs22.x.",
+    description: "Exemplo: ola, s3, sqs, dynamodb ou sns. S3, SQS, DynamoDB e SNS usam nodejs22.x.",
   })
   example?: string;
 }
@@ -35,6 +36,12 @@ export class InvokeFunctionDto {
     description: "Chave id no exemplo de DynamoDB. Vazio usa 1.",
   })
   id?: string;
+
+  @ApiPropertyOptional({
+    example: '{"evento":"pedido.criado"}',
+    description: "Texto no invoke do exemplo de SNS. O disparo do tópico entrega o mesmo texto em Records[0].Sns.Message.",
+  })
+  mensagem?: string;
 }
 
 export class UpdateTimeoutDto {
@@ -55,7 +62,7 @@ export class FunctionItemDto {
   @ApiProperty({ example: "handler.handler" })
   handler: string;
 
-  @ApiProperty({ example: "ola", description: "Exemplo de estudo: ola, s3, sqs ou dynamodb." })
+  @ApiProperty({ example: "ola", description: "Exemplo de estudo: ola, s3, sqs, dynamodb ou sns." })
   example: string;
 }
 

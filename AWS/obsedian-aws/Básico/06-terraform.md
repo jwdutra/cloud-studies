@@ -10,10 +10,11 @@ Pré-requisito: [[inicio|preparação]] feita neste terminal. O Floci AWS precis
 
 - [ ] Subir o container do Terraform
 - [ ] Escrever o provider apontando para o Floci
-- [ ] Declarar bucket, fila e tabela
+- [ ] Declarar bucket, fila, tabela, tópico e a função que consome o tópico
 - [ ] Inicializar
 - [ ] Aplicar
-- [ ] Ver os três recursos no console
+- [ ] Ver os recursos no console
+- [ ] Publicar no tópico e ler o log da função
 - [ ] Destruir
 - [ ] Aplicar de novo
 
@@ -37,6 +38,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
+    archive = {
+      source  = "hashicorp/archive"
+      version = "~> 2.7"
+    }
   }
 }
 
@@ -51,9 +56,13 @@ provider "aws" {
   s3_use_path_style           = true
 
   endpoints {
-    s3       = "http://host.docker.internal:4566"
-    sqs      = "http://host.docker.internal:4566"
     dynamodb = "http://host.docker.internal:4566"
+    iam      = "http://host.docker.internal:4566"
+    lambda   = "http://host.docker.internal:4566"
+    s3       = "http://host.docker.internal:4566"
+    sns      = "http://host.docker.internal:4566"
+    sqs      = "http://host.docker.internal:4566"
+    sts      = "http://host.docker.internal:4566"
   }
 }
 ```
@@ -81,6 +90,47 @@ resource "aws_dynamodb_table" "usuarios" {
 }
 ```
 
+`sns.tf` cria o tópico `pedidos-terraform` e a função `consumir-sns-terraform`. O `archive_file` empacota `consumir-sns.js` com o nome `index.js`. A permissão deixa o tópico chamar a função. A inscrição `lambda` entrega o aviso no handler. A inscrição `sqs` entrega o mesmo aviso na fila `pedidos-terraform`, depois da policy.
+
+```hcl
+data "archive_file" "consumir_sns" {
+  type                    = "zip"
+  source_content          = file("${path.module}/consumir-sns.js")
+  source_content_filename = "index.js"
+  output_path             = "${path.module}/consumir-sns.zip"
+}
+
+resource "aws_sns_topic" "pedidos" {
+  name = "pedidos-terraform"
+}
+
+resource "aws_lambda_function" "consumir_sns" {
+  filename         = data.archive_file.consumir_sns.output_path
+  function_name    = "consumir-sns-terraform"
+  role             = "arn:aws:iam::000000000000:role/lambda"
+  handler          = "index.handler"
+  runtime          = "nodejs22.x"
+  timeout          = 15
+  source_code_hash = data.archive_file.consumir_sns.output_base64sha256
+}
+
+resource "aws_lambda_permission" "sns" {
+  statement_id  = "sns-pedidos-terraform"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.consumir_sns.function_name
+  principal     = "sns.amazonaws.com"
+  source_arn    = aws_sns_topic.pedidos.arn
+}
+
+resource "aws_sns_topic_subscription" "lambda" {
+  topic_arn = aws_sns_topic.pedidos.arn
+  protocol  = "lambda"
+  endpoint  = aws_lambda_function.consumir_sns.arn
+}
+```
+
+O handler lê `Records[0].Sns.Message`. O detalhe do tópico, da inscrição e do log está em [[07-sns|7. SNS]].
+
 ```bash
 ./start-terraform.sh init
 ./start-terraform.sh apply
@@ -88,7 +138,7 @@ resource "aws_dynamodb_table" "usuarios" {
 ./start-terraform.sh apply
 ```
 
-`plan` mostra o que mudaria. `apply` cria. `destroy` apaga o que está no state. O state fica em `TERRAFORM/terraform.tfstate`, não no S3.
+`plan` mostra o que mudaria. `apply` cria. `destroy` apaga o que está no state. O state fica em `TERRAFORM/terraform.tfstate`, não no S3. Depois do apply, publique no tópico `pedidos-terraform` e leia `/aws/lambda/consumir-sns-terraform`.
 
 Para incluir outro código, grave os `.tf` em `TERRAFORM` e rode `init`, `plan` e `apply` de novo.
 

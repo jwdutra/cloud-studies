@@ -14,6 +14,10 @@ Pré-requisito: [[inicio|preparação]] feita neste terminal.
 - [ ] Invocar a função
 - [ ] Ler a resposta
 - [ ] Ver a função no console
+- [ ] Ligar o bucket para chamar a função quando um objeto entra
+- [ ] Ligar a fila para chamar a função quando uma mensagem chega
+- [ ] Ligar o tópico para chamar a função quando uma mensagem é publicada
+- [ ] Confirmar o disparo no log da função
 
 ## Comandos
 
@@ -84,7 +88,7 @@ cat response.json
 
 O runtime `nodejs22.x` já traz o AWS SDK. O zip continua só com `index.js`. No Floci, a função recebe `AWS_ENDPOINT_URL` e a chave da role, então o cliente aponta para o emulador. No S3, `forcePathStyle: true` pede o bucket no caminho da URL.
 
-Estas funções usam os recursos dos exemplos anteriores: o objeto `ola.txt` no bucket `estudos-bucket`, a fila `pedidos` e o item `1` da tabela `Usuarios`. Crie esses recursos antes de invocar.
+Estas funções usam os recursos dos exemplos anteriores: o objeto `ola.txt` no bucket `estudos-bucket`, a fila `pedidos`, o item `1` da tabela `Usuarios` e o tópico `pedidos`. Crie esses recursos antes de invocar.
 
 ### Ler o S3
 
@@ -261,6 +265,122 @@ cat response.json
 
 No painel, **Node.js** abre estes três exemplos junto com o cumprimento.
 
+## Disparo
+
+Até aqui a função só roda com `invoke`. O disparo faz o serviço chamar a função sozinho: o objeto novo no bucket e a mensagem nova na fila. O handler recebe `Records`, a lista do que chegou.
+
+Crie o bucket `estudos-bucket` e a fila `pedidos` antes. A função escreve o evento no log. A leitura desse log está em [[09-logs|9. CloudWatch Logs]].
+
+### Objeto no S3
+
+O S3 só chama a função depois de `add-permission`. Sem essa permissão, a notificação do bucket é recusada.
+
+```bash
+mkdir -p lambda-disparo-s3
+cat > lambda-disparo-s3/index.js << 'EOF'
+exports.handler = async (event) => {
+  const chave = event.Records?.[0]?.s3?.object?.key ?? null;
+  console.log(JSON.stringify({ chave, evento: event.Records?.[0]?.eventName ?? null }));
+  return { chave };
+};
+EOF
+
+cd lambda-disparo-s3
+zip function-disparo-s3.zip index.js
+
+aws lambda create-function \
+  --function-name disparo-s3 \
+  --runtime nodejs22.x \
+  --handler index.handler \
+  --role arn:aws:iam::000000000000:role/lambda \
+  --timeout 15 \
+  --zip-file fileb://function-disparo-s3.zip
+
+aws lambda add-permission \
+  --function-name disparo-s3 \
+  --statement-id s3invoke \
+  --action lambda:InvokeFunction \
+  --principal s3.amazonaws.com \
+  --source-arn arn:aws:s3:::estudos-bucket
+
+aws s3api put-bucket-notification-configuration \
+  --bucket estudos-bucket \
+  --notification-configuration '{"LambdaFunctionConfigurations":[{"LambdaFunctionArn":"arn:aws:lambda:us-east-1:000000000000:function:disparo-s3","Events":["s3:ObjectCreated:*"]}]}'
+
+echo "ola floci" | aws s3 cp - s3://estudos-bucket/disparo.txt
+```
+
+`s3:ObjectCreated:*` cobre o `Put` deste exemplo. A chave chega em `Records[0].s3.object.key`.
+
+### Mensagem no SQS
+
+O mapeamento faz a Lambda ler a fila. Quando a função termina bem, a mensagem sai da fila.
+
+```bash
+mkdir -p lambda-disparo-sqs
+cat > lambda-disparo-sqs/index.js << 'EOF'
+exports.handler = async (event) => {
+  const corpo = event.Records?.[0]?.body ?? null;
+  console.log(JSON.stringify({ corpo, quantidade: event.Records?.length ?? 0 }));
+  return { corpo };
+};
+EOF
+
+cd lambda-disparo-sqs
+zip function-disparo-sqs.zip index.js
+
+aws lambda create-function \
+  --function-name disparo-sqs \
+  --runtime nodejs22.x \
+  --handler index.handler \
+  --role arn:aws:iam::000000000000:role/lambda \
+  --timeout 15 \
+  --zip-file fileb://function-disparo-sqs.zip
+
+aws lambda create-event-source-mapping \
+  --function-name disparo-sqs \
+  --event-source-arn arn:aws:sqs:us-east-1:000000000000:pedidos \
+  --batch-size 1
+
+QUEUE_URL=$(aws sqs get-queue-url --queue-name pedidos --query QueueUrl --output text)
+aws sqs send-message --queue-url "$QUEUE_URL" --message-body '{"evento":"pedido.criado"}'
+```
+
+`--batch-size 1` entrega uma mensagem por invoke. O texto chega em `Records[0].body`.
+
+### Aviso no SNS
+
+O tópico chama a função inscrita. O texto publicado chega em `Records[0].Sns.Message`. A sequência completa está em [[07-sns|7. SNS]].
+
+```bash
+mkdir -p lambda-disparo-sns
+cat > lambda-disparo-sns/index.js << 'EOF'
+exports.handler = async (event) => {
+  const aviso = event.Records?.[0]?.Sns;
+  const mensagem = aviso?.Message ?? event.mensagem ?? null;
+  const topico = aviso?.TopicArn ?? null;
+  console.log(JSON.stringify({ mensagem, topico, quantidade: event.Records?.length ?? 0 }));
+  if (!mensagem) {
+    return { mensagem: null, topico, aviso: "Publique no tópico pedidos." };
+  }
+  return { mensagem, topico };
+};
+EOF
+
+cd lambda-disparo-sns
+zip function-disparo-sns.zip index.js
+
+aws lambda create-function \
+  --function-name consumir-sns \
+  --runtime nodejs22.x \
+  --handler index.handler \
+  --role arn:aws:iam::000000000000:role/lambda \
+  --timeout 15 \
+  --zip-file fileb://function-disparo-sns.zip
+```
+
+A inscrição, a permissão e a publicação estão no exemplo de SNS. Sem `add-permission`, o tópico não chama a função.
+
 ## Referência
 
 Estes são os comandos de uso diário do `aws lambda`. Alias, camada e concorrência provisionada ficam de fora.
@@ -330,4 +450,45 @@ Apaga a função.
 
 ```bash
 aws lambda delete-function --function-name ola
+```
+
+### aws lambda add-permission
+
+Autoriza um serviço a chamar a função. O S3 usa `s3.amazonaws.com` e o ARN do bucket.
+
+```bash
+aws lambda add-permission \
+  --function-name disparo-s3 \
+  --statement-id s3invoke \
+  --action lambda:InvokeFunction \
+  --principal s3.amazonaws.com \
+  --source-arn arn:aws:s3:::estudos-bucket
+```
+
+### aws lambda create-event-source-mapping
+
+Liga a fila à função. A Lambda passa a ler as mensagens.
+
+```bash
+aws lambda create-event-source-mapping \
+  --function-name disparo-sqs \
+  --event-source-arn arn:aws:sqs:us-east-1:000000000000:pedidos \
+  --batch-size 1
+```
+
+### aws lambda list-event-source-mappings
+
+Lista os mapeamentos. `--function-name` restringe a uma função.
+
+```bash
+aws lambda list-event-source-mappings
+aws lambda list-event-source-mappings --function-name disparo-sqs
+```
+
+### aws lambda delete-event-source-mapping
+
+Desliga o mapeamento. O `UUID` sai do `list-event-source-mappings`.
+
+```bash
+aws lambda delete-event-source-mapping --uuid COLE_O_UUID
 ```

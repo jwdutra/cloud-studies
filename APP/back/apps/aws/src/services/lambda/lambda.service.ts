@@ -165,7 +165,7 @@ export class LambdaService {
     const chosenRuntime = this.runtimeInput(runtime, chosenExample);
     const pack = packageOf(chosenExample, chosenRuntime);
     if (!pack) {
-      throw new BadRequestException("Os exemplos de S3, SQS e DynamoDB usam nodejs22.x.");
+      throw new BadRequestException("Os exemplos de S3, SQS, DynamoDB e SNS usam nodejs22.x.");
     }
     return pack;
   }
@@ -175,7 +175,7 @@ export class LambdaService {
     if (typeof example !== "string") throw new BadRequestException("O exemplo precisa ser texto.");
     const value = example.trim();
     if (!isExampleId(value)) {
-      throw new BadRequestException("Neste exemplo a função é ola, s3, sqs ou dynamodb.");
+      throw new BadRequestException("Neste exemplo a função é ola, s3, sqs, dynamodb ou sns.");
     }
     return value;
   }
@@ -280,6 +280,10 @@ export class LambdaService {
       return id ? { id } : {};
     }
     if (example === "sqs") return {};
+    if (example === "sns") {
+      const mensagem = this.optionalText(input?.mensagem, "A mensagem");
+      return mensagem ? { mensagem } : {};
+    }
     const nome = this.optionalText(input?.nome, "O nome");
     return nome ? { nome } : {};
   }

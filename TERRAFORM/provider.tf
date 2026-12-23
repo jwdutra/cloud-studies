@@ -4,6 +4,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
+    archive = {
+      source  = "hashicorp/archive"
+      version = "~> 2.7"
+    }
   }
 }
 
@@ -22,6 +26,7 @@ provider "aws" {
     iam      = "http://host.docker.internal:4566"
     lambda   = "http://host.docker.internal:4566"
     s3       = "http://host.docker.internal:4566"
+    sns      = "http://host.docker.internal:4566"
     sqs      = "http://host.docker.internal:4566"
     sts      = "http://host.docker.internal:4566"
   }

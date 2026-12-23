@@ -5,6 +5,7 @@ import { DynamodbPanel } from "@/clouds/aws/services/dynamodb-panel";
 import { IamPanel } from "@/clouds/aws/services/iam-panel";
 import { LambdaPanel } from "@/clouds/aws/services/lambda-panel";
 import { S3Panel } from "@/clouds/aws/services/s3-panel";
+import { SnsPanel } from "@/clouds/aws/services/sns-panel";
 import { SqsPanel } from "@/clouds/aws/services/sqs-panel";
 import { cloudById } from "@/lib/clouds";
 import type { CloudId } from "@/lib/types";
@@ -34,5 +35,6 @@ async function ServiceContent({
   if (cloud.id === "aws" && servico === "dynamodb") return <DynamodbPanel />;
   if (cloud.id === "aws" && servico === "iam") return <IamPanel />;
   if (cloud.id === "aws" && servico === "lambda") return <LambdaPanel />;
+  if (cloud.id === "aws" && servico === "sns") return <SnsPanel />;
   return <ServicePanel cloudId={cloud.id as CloudId} serviceName={servico} />;
 }

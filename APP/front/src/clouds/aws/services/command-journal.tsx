@@ -196,8 +196,67 @@ export const LAMBDA_REFERENCE: CommandForm[] = [
       'aws lambda invoke --function-name ler-dynamodb --payload \'{"id":"1"}\' --cli-binary-format raw-in-base64-out response.json',
     note: "Lê o item 1 da tabela Usuarios.",
   },
+  {
+    command: "cd consumir-sns && zip -q ../function-sns.zip index.js",
+    note: "Empacota a função que lê o aviso do tópico pedidos.",
+  },
+  {
+    command:
+      "aws lambda create-function --function-name consumir-sns --runtime nodejs22.x --handler index.handler --role arn:aws:iam::000000000000:role/lambda --timeout 15 --zip-file fileb://function-sns.zip",
+    note: "Publica consumir-sns. O tópico entrega Records; o invoke de estudo pode mandar mensagem.",
+  },
+  {
+    command:
+      'aws lambda invoke --function-name consumir-sns --payload \'{"mensagem":"{\\"evento\\":\\"pedido.criado\\"}"}\' --cli-binary-format raw-in-base64-out response.json',
+    note: "Lê o texto no invoke. O disparo do SNS chega em Records[0].Sns.Message.",
+  },
   { command: "cat response.json", note: "Lê a resposta gravada pelo invoke." },
   { command: "aws lambda delete-function --function-name ola", note: "Apaga a função." },
+];
+
+export const SNS_REFERENCE: CommandForm[] = [
+  { command: "aws sns list-topics", note: "Lista os tópicos." },
+  { command: "aws sns create-topic --name pedidos", note: "Cria o tópico e devolve o ARN." },
+  {
+    command: 'aws sns get-topic-attributes --topic-arn "$TOPIC_ARN"',
+    note: "Mostra o ARN e a contagem de inscrições confirmadas.",
+  },
+  {
+    command:
+      "aws lambda create-function --function-name consumir-sns --runtime nodejs22.x --handler index.handler --role arn:aws:iam::000000000000:role/lambda --timeout 15 --zip-file fileb://function-sns.zip",
+    note: "Publica a função que lê o aviso do tópico. O zip leva index.js.",
+  },
+  {
+    command:
+      'aws lambda add-permission --function-name consumir-sns --statement-id sns-pedidos --action lambda:InvokeFunction --principal sns.amazonaws.com --source-arn "$TOPIC_ARN"',
+    note: "Autoriza este tópico a chamar a função. Sem isso a inscrição Lambda é recusada.",
+  },
+  {
+    command:
+      'aws sns subscribe --topic-arn "$TOPIC_ARN" --protocol lambda --notification-endpoint arn:aws:lambda:us-east-1:000000000000:function:consumir-sns',
+    note: "Inscreve a função. Cada publicação chama o handler com Records.",
+  },
+  {
+    command: 'aws sns subscribe --topic-arn "$TOPIC_ARN" --protocol sqs --notification-endpoint "$QUEUE_ARN"',
+    note: "Inscreve a fila. A policy da fila precisa autorizar sns.amazonaws.com.",
+  },
+  {
+    command: 'aws sns list-subscriptions-by-topic --topic-arn "$TOPIC_ARN"',
+    note: "Lista as inscrições. Protocol lambda e o ARN da função confirmam o consumo.",
+  },
+  {
+    command: 'aws sns publish --topic-arn "$TOPIC_ARN" --message \'{"evento":"pedido.criado"}\'',
+    note: "Publica o texto. Cada inscrição recebe uma cópia.",
+  },
+  {
+    command: "aws logs filter-log-events --log-group-name /aws/lambda/consumir-sns --filter-pattern mensagem",
+    note: "Lê no log da função o texto que o tópico entregou.",
+  },
+  {
+    command: 'aws sns unsubscribe --subscription-arn "COLE_O_SUBSCRIPTION_ARN"',
+    note: "Remove a inscrição. O ARN sai do list-subscriptions-by-topic.",
+  },
+  { command: 'aws sns delete-topic --topic-arn "$TOPIC_ARN"', note: "Apaga o tópico e as inscrições dele." },
 ];
 
 export const TERRAFORM_REFERENCE: CommandForm[] = [

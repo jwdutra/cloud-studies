@@ -4,7 +4,8 @@ export const PYTHON_RUNTIME = "python3.12";
 export const NODE_RUNTIME = "nodejs22.x";
 export const EXAMPLE_ENV = "CLOUD_STUDIES_EXAMPLE";
 
-export type ExampleId = "ola" | "s3" | "sqs" | "dynamodb";
+export type ExampleId = "ola" | "s3" | "sqs" | "dynamodb" | "sns";
+export const SNS_FUNCTION = "consumir-sns";
 
 export interface StudyPackage {
   example: ExampleId;
@@ -89,6 +90,18 @@ exports.handler = async () => {
   }
   await sqs.send(new DeleteMessageCommand({ QueueUrl: queueUrl, ReceiptHandle: mensagem.ReceiptHandle }));
   return { fila, mensagem: mensagem.Body };
+};
+`;
+
+export const SNS_SOURCE = `exports.handler = async (event) => {
+  const aviso = event.Records?.[0]?.Sns;
+  const mensagem = aviso?.Message ?? event.mensagem ?? null;
+  const topico = aviso?.TopicArn ?? null;
+  console.log(JSON.stringify({ mensagem, topico, quantidade: event.Records?.length ?? 0 }));
+  if (!mensagem) {
+    return { mensagem: null, topico, aviso: "Publique no tópico pedidos." };
+  }
+  return { mensagem, topico };
 };
 `;
 
@@ -179,16 +192,28 @@ export const PACKAGES: Record<string, StudyPackage> = {
     timeout: 15,
     defaultName: "ler-dynamodb",
   },
+  [`sns:${NODE_RUNTIME}`]: {
+    example: "sns",
+    runtime: NODE_RUNTIME,
+    handler: "index.handler",
+    filename: "index.js",
+    zipName: "function-sns.zip",
+    folder: "consumir-sns",
+    source: SNS_SOURCE,
+    timeout: 15,
+    defaultName: SNS_FUNCTION,
+  },
 };
 
 const NAME_EXAMPLE: Record<string, ExampleId> = {
   "ler-s3": "s3",
   "consumir-sqs": "sqs",
   "ler-dynamodb": "dynamodb",
+  "consumir-sns": "sns",
 };
 
 export function isExampleId(value: string): value is ExampleId {
-  return value === "ola" || value === "s3" || value === "sqs" || value === "dynamodb";
+  return value === "ola" || value === "s3" || value === "sqs" || value === "dynamodb" || value === "sns";
 }
 
 export function exampleOf(name: string, runtime: string, stored?: string): ExampleId {

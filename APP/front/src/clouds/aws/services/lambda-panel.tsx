@@ -8,7 +8,7 @@ import { stateLabel } from "@/lib/labels";
 import { cautionLink, fieldClass, livePill, primaryButton, quietPill, secondaryButton, textLink } from "@/lib/ui";
 import { CommandJournal, ExampleTabs, LAMBDA_REFERENCE, remember, shellQuote, type CommandEntry } from "./command-journal";
 
-type ExampleId = "ola" | "s3" | "sqs" | "dynamodb";
+type ExampleId = "ola" | "s3" | "sqs" | "dynamodb" | "sns";
 
 interface FunctionItem {
   name: string;
@@ -121,6 +121,17 @@ exports.handler = async () => {
   return { fila, mensagem: mensagem.Body };
 };
 `;
+const SNS_SOURCE = `exports.handler = async (event) => {
+  const aviso = event.Records?.[0]?.Sns;
+  const mensagem = aviso?.Message ?? event.mensagem ?? null;
+  const topico = aviso?.TopicArn ?? null;
+  console.log(JSON.stringify({ mensagem, topico, quantidade: event.Records?.length ?? 0 }));
+  if (!mensagem) {
+    return { mensagem: null, topico, aviso: "Publique no tópico pedidos." };
+  }
+  return { mensagem, topico };
+};
+`;
 const DYNAMODB_SOURCE = `const { DynamoDBClient, GetItemCommand } = require("@aws-sdk/client-dynamodb");
 
 const dynamo = new DynamoDBClient({});
@@ -208,6 +219,17 @@ const STUDIES: StudyView[] = [
     timeout: 15,
     defaultName: "ler-dynamodb",
   },
+  {
+    example: "sns",
+    runtime: NODE_RUNTIME,
+    handler: "index.handler",
+    filename: "index.js",
+    zipName: "function-sns.zip",
+    folder: "consumir-sns",
+    source: SNS_SOURCE,
+    timeout: 15,
+    defaultName: "consumir-sns",
+  },
 ];
 
 const EXAMPLE_LABEL: Record<ExampleId, string> = {
@@ -215,10 +237,11 @@ const EXAMPLE_LABEL: Record<ExampleId, string> = {
   s3: "Ler S3",
   sqs: "Consumir SQS",
   dynamodb: "Ler DynamoDB",
+  sns: "Consumir SNS",
 };
 
 function asExample(value: string | undefined): ExampleId {
-  if (value === "s3" || value === "sqs" || value === "dynamodb") return value;
+  if (value === "s3" || value === "sqs" || value === "dynamodb" || value === "sns") return value;
   return "ola";
 }
 
@@ -260,10 +283,17 @@ function zipCommand(study: StudyView): string {
   return `zip -q ${study.zipName} ${study.filename}`;
 }
 
-function invokePayload(example: ExampleId, nome: string, chave: string, id: string): Record<string, string> {
+function invokePayload(
+  example: ExampleId,
+  nome: string,
+  chave: string,
+  id: string,
+  mensagem: string,
+): Record<string, string> {
   if (example === "s3") return chave.trim() ? { chave: chave.trim() } : {};
   if (example === "dynamodb") return id.trim() ? { id: id.trim() } : {};
   if (example === "sqs") return {};
+  if (example === "sns") return mensagem.trim() ? { mensagem: mensagem.trim() } : {};
   return nome.trim() ? { nome: nome.trim() } : {};
 }
 
@@ -328,6 +358,7 @@ export function LambdaPanel() {
   const [nome, setNome] = useState("floci");
   const [chave, setChave] = useState("ola.txt");
   const [itemId, setItemId] = useState("1");
+  const [aviso, setAviso] = useState('{"evento":"pedido.criado"}');
   const [result, setResult] = useState<InvokeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -452,7 +483,7 @@ export function LambdaPanel() {
   const draft = studyOf(runtime, example);
   const current = detail && selected ? studyOf(detail.runtime, detail.example) : draft;
   const invokeExample = asExample(detail?.example ?? example);
-  const payload = invokePayload(invokeExample, nome, chave, itemId);
+  const payload = invokePayload(invokeExample, nome, chave, itemId, aviso);
   const invokable = Boolean(selected && detail && detail.state !== "Pending" && detail.state !== "Failed" && !busy);
 
   return (
@@ -470,7 +501,8 @@ export function LambdaPanel() {
             A função executa quando o invoke chega e encerra quando a resposta sai. O handler é o ponto de entrada. O
             cumprimento usa <span className="font-mono">handler.py</span> ou <span className="font-mono">index.js</span>.
             As funções Node.js também leem <span className="font-mono">estudos-bucket</span>, consomem a fila{" "}
-            <span className="font-mono">pedidos</span> e leem a tabela <span className="font-mono">Usuarios</span>. Estado
+            <span className="font-mono">pedidos</span>, leem a tabela <span className="font-mono">Usuarios</span> e leem o
+            aviso do tópico <span className="font-mono">pedidos</span>. Estado
             no emulador: <span className={state === "em execução" ? livePill() : "font-mono"}>{state}</span>.
           </p>
         </div>
@@ -749,6 +781,11 @@ export function LambdaPanel() {
                 O invoke lê o item pela chave <span className="font-mono">id</span> na tabela{" "}
                 <span className="font-mono">Usuarios</span>. Sem id, a função lê <span className="font-mono">1</span>.
               </>
+            ) : invokeExample === "sns" ? (
+              <>
+                O invoke entrega o texto em <span className="font-mono">mensagem</span>. Quando o tópico chama a função, o
+                mesmo texto chega em <span className="font-mono">Records[0].Sns.Message</span>.
+              </>
             ) : (
               <>
                 O invoke entrega o evento ao handler. Se <span className="font-mono">nome</span> vier vazio, a função
@@ -795,6 +832,13 @@ export function LambdaPanel() {
               <p className="text-sm leading-6 text-primary-700 dark:text-primary-200">
                 O payload vai vazio. A função usa a fila <span className="font-mono">pedidos</span>.
               </p>
+            ) : invokeExample === "sns" ? (
+              <Field
+                label="Mensagem no payload"
+                hint='Vai em {"mensagem":"..."}. No disparo do tópico, o texto chega em Records[0].Sns.Message.'
+                value={aviso}
+                onChange={setAviso}
+              />
             ) : (
               <Field
                 label="Nome no payload"
